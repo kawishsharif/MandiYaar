@@ -27,7 +27,7 @@ export function StandingScreen({ navigation }: P<"Standing">) {
       {r.loading && !r.data ? <SkeletonList n={2} /> : r.error && !r.data ? <ErrorState onRetry={r.reload} /> : !r.data?.length ? <EmptyState title={t("standing.title")} /> :
         r.data.map((o, i) => <View key={o.id} style={{ gap: 8 }}>
           <Card style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}><Pressable accessibilityRole="button" style={{ flex: 1, minHeight: 48, justifyContent: "center" }} onPress={() => navigation.navigate("StandingEdit", { id: o.id })}><Text variant="bodyL">{t("standing.name", { n: i + 1 })}</Text></Pressable>
-            <Switch accessibilityLabel={t("standing.name", { n: i + 1 })} value={o.active} onValueChange={(v) => void toggle(o, v)} trackColor={{ true: colors.primary, false: colors.disabledBg }} /></Card>
+            <Switch accessibilityLabel={t("standing.name", { n: i + 1 })} value={o.active} onValueChange={(v) => void toggle(o, v)} trackColor={{ true: colors.primary, false: colors.disabledBg }} thumbColor="#ffffff" {...({ activeThumbColor: "#ffffff" } as object)} /></Card>
           <Text variant="body" muted>{t("standing.meta", { days: dayLabel(o.days, locale === "ur"), n: o.lines.length })}</Text></View>)}
     </Page>
   );
