@@ -7,6 +7,7 @@ import { useI18n } from "../i18n";
 import { useTheme } from "../theme";
 import { Button, Card } from "../ui/kit";
 import { Wordmark } from "../ui/layout";
+import { StateScreen } from "../ui/StateScreen";
 import { Text, Ltr } from "../ui/Text";
 
 // Real support number/email come from admin settings (A25); env is the interim source. Never hard-code them.
@@ -27,6 +28,9 @@ export default function LoginScreen({ onSignUp }: { onSignUp?: () => void }) {
     try { const r = await login(phone, pin); if (!r.ok) { setError(r.error); setPin(""); } } catch { setError("network"); } finally { setBusy(false); }
   };
   const phoneBad = touched && !isValidPhone(phone); const pinBad = (touched && !isValidPin(pin)) || error === "wrongPin";
+  const err: LoginError | null = error; const full = err && err !== "network" && err !== "server" ? err : null;
+  if (full) return <StateScreen header={t("s.login")} tone={full === "pending" ? "warning" : full === "locked" ? "warning" : "danger"} heading={t(`s.${full}.title` as MessageKey)} body={t(`login.error.${full}` as MessageKey, { phone: supportPhone || "—" })}
+    primary={{ label: t("s.tryAgain"), onPress: () => setError(null) }} secondary={supportPhone ? { label: t("s.callSupport"), onPress: () => void Linking.openURL(`tel:${supportPhone}`) } : undefined} onBack={() => setError(null)} />;
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }}>
       <View style={{ flex: 1, padding: 16, gap: 12 }}>

@@ -2,12 +2,13 @@ import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { useMemo, useState } from "react";
 import { ScrollView } from "react-native";
 import { Pressable, TextInput, View } from "react-native";
-import { backend, canEdit, cartTotal, clampQty, formatDeliveryDate, formatMoney, getCutoff, lineTotal, nearLimit, orderBlockers, overLimit, priceChanged, priceFor, splitHm, type Category, type MessageKey, type Product, type UnitCode } from "@mandiyaar/shared";
+import { NetworkError, backend, canEdit, cartTotal, clampQty, formatDeliveryDate, formatMoney, getCutoff, lineTotal, nearLimit, orderBlockers, overLimit, priceChanged, priceFor, splitHm, type Category, type MessageKey, type Product, type UnitCode } from "@mandiyaar/shared";
 import { useAsync } from "../../hooks/useAsync";
 import { cart, useCart, useProfile, useServerNow } from "../../data/services";
 import { useI18n } from "../../i18n";
 import { useTheme } from "../../theme";
 import { useToast } from "../../ui/banners";
+import { StateScreen } from "../../ui/StateScreen";
 import { AppHeader, LogoMark, Page, Pill, PhotoTile, VoiceFab } from "../../ui/layout";
 import { Icon } from "../../ui/Icon";
 import { Button, Card, Chip, EmptyState, ErrorState, Input, QtyStepper, Screen, SkeletonList } from "../../ui/kit";
@@ -122,7 +123,8 @@ export function CartScreen({ navigation }: P<"Cart">) {
   const { t, locale } = useI18n(); const name = useName(); const { colors } = useTheme(); const toast = useToast();
   const lines = useCart(); const { profile } = useProfile(); const products = useAsync(() => backend.getProducts()); const khata = useAsync(() => backend.getKhata());
   const [busy, setBusy] = useState(false); const [note, setNote] = useState(""); const cutoff = getCutoff(useServerNow());
-  const back = () => navigation.goBack();
+  const back = () => navigation.goBack(); const [offline, setOffline] = useState(false);
+  if (offline) return <StateScreen header={t("s.offline.title")} tone="warning" heading={t("s.offline.head")} body={t("s.offline.body")} primary={{ label: t("s.tryAgain"), onPress: () => setOffline(false) }} onBack={() => setOffline(false)} />;
   if (lines.length === 0) return <Page header={<AppHeader title={t("cart.title")} onBack={back} backLabel={t("common.back")} />}><EmptyState title={t("cart.empty")} action={t("cart.emptyAction")} onAction={back} /></Page>;
   if (!profile || !products.data || !khata.data) return <Page header={<AppHeader title={t("cart.title")} onBack={back} backLabel={t("common.back")} />}>{products.error ? <ErrorState onRetry={products.reload} /> : <SkeletonList n={3} h={120} />}</Page>;
   const total = cartTotal(lines);
@@ -131,7 +133,7 @@ export function CartScreen({ navigation }: P<"Cart">) {
   const place = async () => {
     setBusy(true);
     try { const o = await backend.placeOrder(lines, profile.tier); cart.clear(); navigation.replace("OrderPlaced", { id: o.id }); }
-    catch { toast(t("state.error"), { kind: "error" }); } finally { setBusy(false); }
+    catch (e) { if (e instanceof NetworkError) setOffline(true); else toast(t("state.error"), { kind: "error" }); } finally { setBusy(false); }
   };
   const vars = { balance: formatMoney(khata.data.balance, locale), limit: formatMoney(profile.creditLimit, locale), min: formatMoney(profile.householdMinimum, locale), more: formatMoney(Math.max(0, profile.householdMinimum - total), locale), date: fmtDate(cutoff.deliveryDate, locale) };
   return (

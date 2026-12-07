@@ -536,5 +536,16 @@
   "x.pay.body": "Your order is confirmed after we verify the screenshot.",
   "x.pay.upload": "Upload screenshot",
   "x.pay.pending": "Pending",
-  "x.pay.sub": "Household · Retail price"
+  "x.pay.sub": "Household · Retail price",
+  "s.wrongPin.title": "Wrong phone number or PIN",
+  "s.locked.title": "Too many wrong tries",
+  "s.blocked.title": "Account blocked",
+  "s.pending.title": "Waiting for approval",
+  "s.rejected.title": "Request not approved",
+  "s.tryAgain": "Try again",
+  "s.callSupport": "Call support",
+  "s.offline.title": "No internet",
+  "s.offline.head": "You are offline",
+  "s.offline.body": "Your cart is saved. Connect to the internet to place the order.",
+  "s.login": "Log in"
 }
