@@ -5,8 +5,11 @@ import { useTheme } from "../theme";
  * Stand-in icon set (24px, 2px strokes) until the exported Material Symbols Rounded SVGs from Figma are dropped in.
  * Active tab = filled variant (guide 4). Same names as the Figma Foundations page.
  */
-export type IconName = "home" | "grid" | "orders" | "wallet" | "person" | "bell" | "search" | "mic" | "plus" | "minus" | "check" | "back" | "clock" | "history" | "checkCircle" | "cart" | "leaf" | "alert";
+export type IconName = "home" | "grid" | "orders" | "wallet" | "person" | "bell" | "search" | "mic" | "plus" | "minus" | "check" | "back" | "clock" | "history" | "checkCircle" | "cart" | "leaf" | "alert" | "copy" | "camera" | "cash";
 const P: Record<IconName, { d: string[]; circle?: [number, number, number]; fillable?: boolean }> = {
+  copy: { d: ["M9 9h10v11H9z", "M5 15V4h10"] },
+  camera: { d: ["M4 8h4l2-3h4l2 3h4v11H4z"], circle: [12, 13, 3.5] },
+  cash: { d: ["M3 7h18v10H3z", "M7 12h.01", "M17 12h.01"], circle: [12, 12, 2.5] },
   home: { d: ["M4 11l8-7 8 7v9h-5v-6H9v6H4z"], fillable: true },
   grid: { d: ["M4 4h7v7H4z", "M13 4h7v7h-7z", "M4 13h7v7H4z", "M13 13h7v7h-7z"], fillable: true },
   orders: { d: ["M6 3h12v18l-3-2-3 2-3-2-3 2z", "M9 8h6", "M9 12h6"], fillable: true },

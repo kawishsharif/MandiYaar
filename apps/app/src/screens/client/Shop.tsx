@@ -95,25 +95,26 @@ export function CatalogScreen({ navigation }: P<"Tabs">) {
   );
 }
 
-// C8 Product detail
+// C8 Product detail: bottom sheet over a dimmed catalog (transparent modal), tap outside to close.
 export function ProductScreen({ route, navigation }: P<"Product">) {
-  const { t, locale } = useI18n(); const name = useName(); const { profile } = useProfile(); const toast = useToast();
+  const { t, locale } = useI18n(); const name = useName(); const { profile } = useProfile(); const toast = useToast(); const { colors } = useTheme();
   const r = useAsync(() => backend.getProducts()); const p = r.data?.find((x) => x.id === route.params.id);
   const [unit, setUnit] = useState<UnitCode | null>(null); const [qty, setQty] = useState<number | null>(null);
-  if (!p || !profile) return <Screen>{r.error ? <ErrorState onRetry={r.reload} /> : <SkeletonList n={3} />}</Screen>;
-  const u = p.units.find((x) => x.code === (unit ?? p.units[0].code))!; const q = qty ?? u.min; const price = priceFor(p, u.code, profile.tier);
-  return (
-    <Screen title={name(p)}>
-      <View style={{ flexDirection: "row", gap: 8, flexWrap: "wrap" }}>
-        {p.units.map((x) => <Chip key={x.code} label={t(`unit.${x.code}` as MessageKey)} selected={x.code === u.code} onPress={() => { setUnit(x.code); setQty(null); }} />)}
-      </View>
-      <Text variant="numberXL">{formatMoney(price, locale)}</Text>
-      <Text variant="caption" muted>{t("p.perUnit", { unit: t(`unit.${u.code}` as MessageKey) })} · {t("p.locked")}</Text>
-      <QtyStepper value={q} step={u.step} min={u.min} onChange={(v) => setQty(clampQty(v, u))} a11yLabel={name(p)} />
-      <Text variant="bodyL" style={{ fontWeight: "600" }}>{formatMoney(Math.round(q * price), locale)}</Text>
-      <Button label={p.inStock ? t("p.add") : t("p.outOfStock")} disabled={!p.inStock} onPress={() => { cart.set({ productId: p.id, unit: u.code, qty: q, priceAtAdd: price }); toast(t("p.inCart"), { kind: "success" }); navigation.goBack(); }} />
-    </Screen>
-  );
+  const close = () => navigation.goBack();
+  const shell = (body: React.ReactNode) => <View style={{ flex: 1, justifyContent: "flex-end", backgroundColor: "rgba(20,24,20,0.55)" }}><Pressable accessibilityRole="button" accessibilityLabel={t("common.back")} onPress={close} style={{ flex: 1 }} />{body}</View>;
+  if (!p || !profile) return shell(<View style={{ backgroundColor: colors.bg, padding: 16 }}>{r.error ? <ErrorState onRetry={r.reload} /> : <SkeletonList n={3} />}</View>);
+  const u = p.units.find((x) => x.code === (unit ?? p.units[0].code))!; const q = qty ?? u.min; const price = priceFor(p, u.code, profile.tier); const uname = t(`unit.${u.code}` as MessageKey);
+  return shell(<View style={{ backgroundColor: colors.bg, borderTopLeftRadius: 16, borderTopRightRadius: 16, paddingTop: 16 }}>
+    <ScrollView contentContainerStyle={{ paddingHorizontal: 16, gap: 12, paddingBottom: 12 }}>
+      <Card style={{ gap: 4 }}><Text variant="h1" accessibilityRole="header">{p.nameEn}</Text><Text variant="body" muted>{p.nameUr}</Text>
+        <Text variant="numberXL">{formatMoney(price, locale)} / {uname}</Text><Text variant="caption" muted>{t("p.lockedMin", { min: u.min, unit: uname })}</Text></Card>
+      <View style={{ height: 160, borderRadius: 12, overflow: "hidden" }}><PhotoTile uri={p.photoUrl} size="fill" rounded={12} /></View>
+      {p.units.length > 1 && <View style={{ flexDirection: "row", gap: 8 }}>{p.units.map((x) => <Chip key={x.code} label={t(`unit.${x.code}` as MessageKey)} selected={x.code === u.code} onPress={() => { setUnit(x.code); setQty(null); }} />)}</View>}
+      <Card style={{ alignItems: "center" }}><Text variant="body">{t("p.qty", { unit: uname })}</Text><QtyStepper value={q} step={u.step} min={u.min} onChange={(v) => setQty(clampQty(v, u))} a11yLabel={name(p)} /></Card>
+    </ScrollView>
+    <View style={{ padding: 16, borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: colors.surface }}>
+      <Button size="L" label={p.inStock ? t("p.add") : t("p.outOfStock")} disabled={!p.inStock} onPress={() => { cart.set({ productId: p.id, unit: u.code, qty: q, priceAtAdd: price }); toast(t("p.inCart"), { kind: "success" }); close(); }} /></View>
+  </View>);
 }
 
 // C9 Cart (+ C9b over limit, C9c past cutoff, C9d household minimum, C9e overdue bill, C9f empty, Price changed). Reached from the cart bar, not a tab.
@@ -170,14 +171,16 @@ function StepBtn({ sign, onPress, label }: { sign: -1 | 1; onPress: () => void; 
 
 // C10 Order placed (full screen for a big action)
 export function OrderPlacedScreen({ route, navigation }: P<"OrderPlaced">) {
-  const { t, locale } = useI18n(); const o = useAsync(() => backend.getOrder(route.params.id));
+  const { t, locale } = useI18n(); const { colors } = useTheme(); const o = useAsync(() => backend.getOrder(route.params.id));
   return (
-    <Screen><View style={{ alignItems: "center", gap: 16, paddingTop: 48 }}>
-      <Text variant="display" style={{ textAlign: "center" }}>{t("order.placed.title")}</Text>
-      <Text variant="bodyL" muted style={{ textAlign: "center" }}>{o.data ? t("order.placed.body", { date: formatDeliveryDate(new Date(o.data.deliveryDate), locale) }) : ""}</Text>
-      <Button label={t("order.placed.view")} onPress={() => navigation.replace("OrderDetail", { id: route.params.id })} />
-      <Button kind="ghost" label={t("order.placed.home")} onPress={() => navigation.popToTop()} />
-    </View></Screen>
+    <Page scroll={false} bottom={<><Button size="L" label={t("order.placed.view")} onPress={() => navigation.replace("OrderDetail", { id: route.params.id })} /><Button kind="ghost" label={t("order.placed.home")} onPress={() => navigation.popToTop()} /></>}>
+      <View style={{ flex: 1, justifyContent: "center", alignItems: "center", gap: 12 }}>
+        <View style={{ width: "100%", height: 200, borderRadius: 16, backgroundColor: colors.primarySoft, alignItems: "center", justifyContent: "center" }}><Icon name="checkCircle" size={72} color={colors.primary} /></View>
+        <Text variant="h1" style={{ textAlign: "center" }}>{t("order.placed.titleN", { id: route.params.id })}</Text>
+        {o.data && <Text variant="body" style={{ textAlign: "center" }}>{t("order.placed.delivery", { date: formatDeliveryDate(new Date(o.data.deliveryDate), locale) })}</Text>}
+        <Text variant="body" muted style={{ textAlign: "center" }}>{t("order.placed.edit")}</Text>
+      </View>
+    </Page>
   );
 }
 export { canEdit };

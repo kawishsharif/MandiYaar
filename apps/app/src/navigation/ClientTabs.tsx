@@ -24,7 +24,7 @@ export default function ClientTabs() {
     <Stack.Navigator screenOptions={{ headerShown: false }}>
       <Stack.Screen name="Tabs" component={Tabs} />
       <Stack.Screen name="Cart" component={CartScreen} />
-      <Stack.Screen name="Product" component={ProductScreen} />
+      <Stack.Screen name="Product" component={ProductScreen} options={{ presentation: "transparentModal", animation: "fade" }} />
       <Stack.Screen name="OrderPlaced" component={OrderPlacedScreen} options={{ gestureEnabled: false }} />
       <Stack.Screen name="OrderDetail" component={OrderDetailScreen} />
       <Stack.Screen name="Pay" component={PayScreen} />
