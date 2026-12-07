@@ -6,20 +6,34 @@ Monorepo following the Front-End Developer Guide v1.2 (one React Native app, rol
 |---|---|
 | `packages/shared` | Tokens (`tokens.json` → CSS vars + TS theme), EN/UR translations, validation, cutoff rules, auth contract + **dev-only mock API** |
 | `apps/web` | Next.js: landing page L1, sign-in, role home stub (website W1–W9 next) |
+| `apps/admin` | Next.js admin panel (desktop only, min 1280): staff roles, tables with all states, confirm dialogs P1–P8 |
 | `apps/app` | Expo / React Native: one app. Login (C2) → role navigator (client / mandi / driver), lazy-loaded |
 
 ```bash
 npm install          # also generates tokens
 npm run web          # http://localhost:3000
 npm run app          # Expo dev server
+npm run dev -w @mandiyaar/admin   # admin on http://localhost:3001
+npm test -w @mandiyaar/shared     # domain rules + offline queue tests
 npm run typecheck
 ```
 
 Demo logins (PIN `1234`): `03000000001` client · `…02` mandi · `…03` driver · `…04` admin · `…05` pending · `…06` rejected · `…07` blocked.
-Set `NEXT_PUBLIC_SUPPORT_PHONE` for the support number (later: from admin settings A25).
+Admin demo logins (PIN `1234`): `03000000010` super admin · `…11` accounts · `…12` dispatcher · `…13` support.
+Set `NEXT_PUBLIC_SUPPORT_PHONE` / `EXPO_PUBLIC_SUPPORT_PHONE` for the support number (later: from admin settings A25).
 
 ## Open items
 - Figma assets (logo, hero illustration, icons) could not be downloaded in the build sandbox; placeholders are used. Drop exports into `apps/web/public/img` and swap in `Logo.tsx` / the `.scene` block.
 - Urdu copy is a first draft and needs native review (keys are stable).
 - Dark-mode `band` colours are a guess; confirm against the Figma dark frames.
 - Mock auth must be replaced by the real API client (`AuthApi` in `packages/shared/src/auth.ts`).
+
+## Status by area
+| Area | State |
+|---|---|
+| Landing L1, sign-in, tokens, EN/UR RTL, dark | Built and browser-tested |
+| Website W3–W8 | Built and browser-tested end to end (EN/UR, desktop/phone) |
+| Admin A1–A25 | Built (config-driven tables, dialogs, role menus); browser-tested. Several screens are generic tables, not bespoke layouts |
+| App: client, mandi, driver | Built; typechecks and bundles for Android; **not run on a device/emulator** |
+| Offline queue | Unit-tested (ordered, local-first, never loses entries); SQLite adapter and NetInfo sync untested on device |
+| Not built yet | AI voice bot UI (C21/M7/D12), Storybook, push notifications (FCM), admin bespoke layouts/charts, live map tiles, real API, Figma pixel pass, icons (Material Symbols), splash/C1 language screen, sign-up forms (L3/C3–C5/W9), mandi M3/M6/M8-M14 and driver D2-D3/D6-D16 extras |
