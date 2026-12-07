@@ -54,3 +54,5 @@ Website: W2 login, W3-W8 client site and W9 sign-up rebuilt to the frames (table
 - App state screens: reusable full-screen StateScreen now used for login blocks (C2b wrong PIN, C2c too many tries, C2d blocked, pending, rejected) and S3 offline when placing an order. Other Figma state variants (C17b-d, C15c-e, C9x, S1/S2/S4) still show as in-screen banners/cards.
 
 - Urdu + dark pass (client app, 360 px, Chromium): login, home, catalog, orders (upcoming/past), order detail, report a problem, khata, profile, standing orders list + edit, voice order and login-block state checked in Urdu (RTL) and dark; no layout breaks or page errors found. Not yet checked in Urdu/dark: cart, pay, notifications, bills, mandi and driver screens, website, admin (admin is English only by design). Urdu copy is a draft needing native review.
+
+- Urdu + dark sweep 2: client catalog, product sheet, cart, pay, mandi (buy list, cash, history, profile) and driver (run, history, profile) checked in Urdu and dark. Fixed driver run showing English 'kg' in Urdu. Notifications, bills, signup and the website in Urdu/dark are still unchecked.

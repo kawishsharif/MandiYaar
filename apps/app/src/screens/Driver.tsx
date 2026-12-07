@@ -44,8 +44,8 @@ export function RunScreen({ navigation }: P<"Tabs">) {
       bottom={open.length ? <Button size="L" label={t("dr.start")} onPress={go} /> : undefined}>
       {stops.loading && !stops.data ? <SkeletonList h={64} /> : stops.error && !stops.data ? <ErrorState onRetry={stops.reload} /> : !stops.data?.length ? <EmptyState title={t("d.run.empty")} /> :
         <View style={{ gap: 12 }}>
-          {pick.data?.map((p) => <Row key={p.id} icon="cart" title={t("dr.pickupName", { name: p.name })} sub={p.area} right={`${kg(p.items)} kg`} />)}
-          {stops.data.map((s, i) => <View key={s.id} style={{ opacity: s.done ? 0.5 : 1 }}><Row icon={s.done ? "checkCircle" : "cart"} title={`${i + 1} · ${s.client}`} sub={s.area} right={`${kg(s.items)} kg`} /></View>)}
+          {pick.data?.map((p) => <Row key={p.id} icon="cart" title={t("dr.pickupName", { name: p.name })} sub={p.area} right={`${kg(p.items)} ${t("unit.kg")}`} />)}
+          {stops.data.map((s, i) => <View key={s.id} style={{ opacity: s.done ? 0.5 : 1 }}><Row icon={s.done ? "checkCircle" : "cart"} title={`${i + 1} · ${s.client}`} sub={s.area} right={`${kg(s.items)} ${t("unit.kg")}`} /></View>)}
           {open.length === 0 && <Card tone="primary"><Text variant="h1">{t("d.done")}</Text></Card>}
         </View>}
     </Page>
