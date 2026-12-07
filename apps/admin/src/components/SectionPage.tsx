@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { admin, adminMenu, NetworkError, type Row } from "@mandiyaar/shared";
+import { AiLogs, Complaints, LiveMap, MandiCash, PaymentAccounts, Products, Reports, Staff, Stock } from "./Sections2";
 import { BuyingPlan, Clients, Dispatch, Orders, Users } from "./Sections";
 import { DataTable, type Col, type RowAction } from "./ui";
 
@@ -34,7 +35,7 @@ export function SectionPage({ section }: { section: string }) {
   const meta = adminMenu.find((m) => m.id === section);
   if (!meta) return <p>Not found.</p>;
   return (<><div><span className="code">{meta.code}</span><h1 className="page-h">{meta.label}</h1></div>
-    {section === "dashboard" ? <Dashboard /> : section === "pricing" ? <Pricing /> : section === "payments" ? <Payments /> : section === "clients" ? <Clients /> : section === "orders" ? <Orders /> : section === "buying-plan" ? <BuyingPlan /> : section === "dispatch" ? <Dispatch /> : section === "approvals" ? <Users /> : section === "settings" ? <Settings /> : section === "ai-settings" ? <AiSettings /> : <Table section={section} />}</>);
+    {section === "dashboard" ? <Dashboard /> : section === "pricing" ? <Pricing /> : section === "payments" ? <Payments /> : section === "clients" ? <Clients /> : section === "orders" ? <Orders /> : section === "buying-plan" ? <BuyingPlan /> : section === "dispatch" ? <DispatchTabs /> : section === "approvals" ? <Users /> : section === "products" ? <Products /> : section === "mandi-cash" ? <MandiCash /> : section === "complaints" ? <Complaints /> : section === "stock" ? <Stock /> : section === "staff" ? <Staff /> : section === "ai-logs" ? <AiLogs /> : section === "reports" ? <Reports /> : section === "payment-accounts" ? <PaymentAccounts /> : section === "settings" ? <Settings /> : section === "ai-settings" ? <AiSettings /> : <Table section={section} />}</>);
 }
 
 function Table({ section }: { section: string }) {
@@ -134,4 +135,9 @@ function AiSettings() {
     <p style={{ color: "var(--color-text-muted)" }}>All AI calls go through our backend. The key is never sent to an app or the website. Turn the bot on or off per user in Users and approvals.</p>
     {state === "failed" && <p className="alert" role="alert">Could not save. Please try again.</p>}{state === "saved" && <p className="alert info" role="status">Saved.</p>}
     <button className="btn btn-primary" disabled={state === "saving"}>{state === "saving" ? "Saving…" : "Save"}</button></form>;
+}
+
+function DispatchTabs() {
+  const [t, setT] = useState("Dispatch");
+  return <><div className="row" role="group">{["Dispatch", "Live map"].map((x) => <button key={x} className="chip" aria-pressed={t === x} onClick={() => setT(x)}>{x}</button>)}</div>{t === "Dispatch" ? <Dispatch /> : <LiveMap />}</>;
 }
