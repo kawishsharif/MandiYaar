@@ -18,7 +18,7 @@ export class MockBackend {
   offline = false;
   failNext = false;
   private products = sampleProducts;
-  private orders: Order[] = [{ id: "ORD-0042", placedAt: new Date(Date.now() - 2 * 864e5).toISOString(), deliveryDate: new Date(Date.now() - 864e5).toISOString(), status: "delivered", lines: [{ productId: "tomato", unit: "kg", qty: 20, priceAtAdd: 110, lockedPrice: 110 }], total: 2200 }]; // one past delivered order so Report a problem can be tried
+  private orders: Order[] = [{ id: "ORD-0042", placedAt: new Date(Date.now() - 2 * 864e5).toISOString(), deliveryDate: new Date(Date.now() - 864e5).toISOString(), status: "delivered", deliveredAt: new Date(Date.now() - 36e5).toISOString(), lines: [{ productId: "tomato", unit: "kg", qty: 20, priceAtAdd: 110, lockedPrice: 110 }], total: 2200 }]; // one past delivered order so Report a problem can be tried
   private payments: Payment[] = [{ id: "p1", amount: 5000, method: "easypaisa", status: "pending", at: iso() }];
   private entries: KhataEntry[] = [{ id: "k1", at: iso(), kind: "order", amount: 4200, ref: "ORD-0001" }];
   private notifications: Notification[] = [{ id: "n1", at: iso(), title: "Your payment is being checked", target: { kind: "payment", id: "p1" }, read: false }];

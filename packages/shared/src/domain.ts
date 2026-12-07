@@ -34,7 +34,7 @@ export const nearLimit = (balance: number, limit: number) => limit > 0 && balanc
 export const overLimit = (balance: number, limit: number) => limit > 0 && balance > limit;
 
 export type OrderStatus = "placed" | "confirmed" | "outForDelivery" | "delivered" | "cancelled";
-export interface Order { id: string; placedAt: string; deliveryDate: string; status: OrderStatus; lines: (CartLine & { lockedPrice: number })[]; total: number }
+export interface Order { id: string; placedAt: string; deliveryDate: string; status: OrderStatus; deliveredAt?: string; lines: (CartLine & { lockedPrice: number })[]; total: number }
 /** Edit/cancel only before cutoff (C12b-d). */
 export const canEdit = (o: Order, cutoff: CutoffState) => cutoff !== "closed" && o.status === "placed";
 

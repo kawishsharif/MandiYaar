@@ -7,6 +7,7 @@ import { usePhoto } from "../../hooks/usePhoto";
 import { useProfile, useServerNow } from "../../data/services";
 import { useI18n } from "../../i18n";
 import { BalanceCard, PermissionDenied, useToast } from "../../ui/banners";
+import { StateScreen } from "../../ui/StateScreen";
 import { Icon, type IconName } from "../../ui/Icon";
 import { AppHeader, Page, PhotoTile } from "../../ui/layout";
 import { useTheme } from "../../theme";
@@ -97,7 +98,7 @@ export function KhataScreen({ navigation }: P<"Tabs">) {
 // C17 Pay (b rejected, c upload failed, d submitted). Failed upload keeps the photo and offers Retry.
 export function PayScreen({ navigation }: P<"Pay">) {
   const { t, locale } = useI18n(); const photo = usePhoto(); const [amount, setAmount] = useState(""); const [tid, setTid] = useState(""); const toast = useToast(); const { colors } = useTheme();
-  const [touched, setTouched] = useState(false); const [busy, setBusy] = useState(false); const [failed, setFailed] = useState(false); const [done, setDone] = useState(false);
+  const [touched, setTouched] = useState(false); const [busy, setBusy] = useState(false); const [failed, setFailed] = useState(false); const [done, setDone] = useState(false); const [dismissed, setDismissed] = useState(false);
   const payments = useAsync(() => backend.getPayments()); const khata = useAsync(() => backend.getKhata()); const amt = Number(amount); const back = () => navigation.goBack();
   const copy = (v: string) => { try { void (globalThis as any).navigator?.clipboard?.writeText(v); } catch { /* clipboard unavailable */ } toast(t("pay.copy")); }; // eslint-disable-line @typescript-eslint/no-explicit-any
   const submit = async () => {
@@ -105,8 +106,11 @@ export function PayScreen({ navigation }: P<"Pay">) {
     setBusy(true); setFailed(false);
     try { await backend.submitPayment({ amount: amt, method: "easypaisa", screenshotUri: photo.uri }); setDone(true); } catch { setFailed(true); } finally { setBusy(false); }
   };
-  if (done) return <Page header={<AppHeader title={t("pay.title")} />}><View style={{ alignItems: "center", gap: 16, paddingTop: 48 }}><Icon name="checkCircle" size={64} color={colors.primary} /><Text variant="display" style={{ textAlign: "center" }}>{t("pay.submitted.title")}</Text>
-    <Text variant="bodyL" muted style={{ textAlign: "center" }}>{t("pay.submitted.body")}</Text><Button label={t("order.placed.home")} onPress={() => navigation.popToTop()} /></View></Page>;
+  const back2 = () => navigation.navigate("Tabs");
+  if (done) return <StateScreen header={t("pay.title")} tone="primary" heading={t("x.st.paySub.title")} body={t("x.st.paySub.body", { amount: formatMoney(amt, locale) })} primary={{ label: t("x.st.viewKhata"), onPress: back2 }} />;
+  if (failed) return <StateScreen header={t("pay.title")} tone="danger" heading={t("x.st.upFail.title")} body={t("x.st.upFail.body")} primary={{ label: t("x.st.upRetry"), onPress: () => void submit() }} secondary={{ label: t("common.back"), onPress: () => setFailed(false) }} onBack={() => setFailed(false)} />;
+  const rej = !dismissed ? payments.data?.filter((p) => p.status === "rejected").slice(-1)[0] : undefined;
+  if (rej) return <StateScreen header={t("pay.title")} tone="danger" heading={t("x.st.payRej.title")} body={t("x.st.payRej.body", { reason: rej.reason ?? "", balance: formatMoney(khata.data?.balance ?? 0, locale) })} primary={{ label: t("x.st.submitAgain"), onPress: () => setDismissed(true) }} onBack={back} />;
   return (
     <Page header={<AppHeader title={t("pay.title")} subtitle={khata.data ? t("pay.balance", { amount: formatMoney(khata.data.balance, locale) }) : undefined} onBack={back} backLabel={t("common.back")} />}
       bottom={<Button size="L" label={failed ? t("common.retry") : t("pay.submit")} loading={busy} onPress={submit} />}>
@@ -121,8 +125,6 @@ export function PayScreen({ navigation }: P<"Pay">) {
       <Pressable accessibilityRole="button" accessibilityLabel={t("pay.addPhoto")} onPress={() => void photo.pick()} style={{ height: 160, borderRadius: 12, borderWidth: 1.5, borderStyle: "dashed", borderColor: colors.borderStrong, alignItems: "center", justifyContent: "center", gap: 8, overflow: "hidden" }}>
         {photo.uri ? <Image source={{ uri: photo.uri }} style={{ width: "100%", height: "100%" }} resizeMode="contain" /> : <><Icon name="camera" color={colors.textMuted} /><Text variant="body">{t("pay.addPhoto")}</Text></>}</Pressable>
       {touched && !photo.uri && <Text variant="caption" color={colors.danger}>{t("pay.error.screenshot")}</Text>}
-      {failed && <Card tone="danger"><Text variant="body">{t("pay.failed")}</Text></Card>}
-      {payments.data?.filter((p) => p.status === "rejected").map((p) => <Card key={p.id} tone="danger"><Text variant="body">{t("pay.rejected", { reason: p.reason ?? "" })}</Text></Card>)}
     </Page>
   );
 }

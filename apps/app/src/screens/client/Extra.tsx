@@ -9,6 +9,7 @@ import { useI18n } from "../../i18n";
 import { useTheme } from "../../theme";
 import { CutoffBanner, PermissionDenied, useToast } from "../../ui/banners";
 import { Icon } from "../../ui/Icon";
+import { StateScreen } from "../../ui/StateScreen";
 import { AppHeader, Page, PhotoTile, Pill } from "../../ui/layout";
 import { Button, Card, Chip, ErrorState, QtyStepper, SkeletonList } from "../../ui/kit";
 import { Text } from "../../ui/Text";
@@ -42,12 +43,15 @@ export function StandingEditScreen({ route, navigation }: P<"StandingEdit">) {
 // C15 Report a problem (+ C15b submitted).
 const REASONS = ["rotten", "short", "wrong", "missing"] as const;
 export function ReportScreen({ route, navigation }: P<"Report">) {
-  const { t } = useI18n(); const { colors } = useTheme(); const toast = useToast(); const name = useName(); const photo = usePhoto();
+  const { t, locale } = useI18n(); const { colors } = useTheme(); const toast = useToast(); const name = useName(); const photo = usePhoto();
   const r = useAsync(() => backend.getOrder(route.params.id)); const [reason, setReason] = useState<(typeof REASONS)[number]>("rotten"); const [note, setNote] = useState(""); const [busy, setBusy] = useState(false); const [done, setDone] = useState(false);
   const line = r.data?.lines[0];
-  if (done) return <Page scroll={false} bottom={<Button size="L" label={t("common.back")} onPress={() => navigation.popToTop()} />}><View style={{ flex: 1, justifyContent: "center", alignItems: "center", gap: 12 }}>
-    <View style={{ width: "100%", height: 160, borderRadius: 16, backgroundColor: colors.primarySoft, alignItems: "center", justifyContent: "center" }}><Icon name="checkCircle" size={64} color={colors.primary} /></View>
-    <Text variant="h1" style={{ textAlign: "center" }}>{t("x.rep.done")}</Text><Text variant="body" muted style={{ textAlign: "center" }}>{t("x.rep.doneBody")}</Text></View></Page>;
+  const out = route.params.outcome; const left = r.data?.deliveredAt ? new Date(r.data.deliveredAt).getTime() + 3 * 36e5 - Date.now() : 1;
+  const home = () => navigation.replace("OrderDetail", { id: route.params.id });
+  if (done) return <StateScreen header={t("x.st.complaint")} tone="primary" heading={t("x.st.cSent.title")} body={t("x.st.cSent.body")} primary={{ label: t("x.st.backOrder"), onPress: home }} onBack={home} />;
+  if (out === "approved") return <StateScreen header={t("x.st.complaint")} tone="primary" heading={t("x.st.cOk.title", { amount: formatMoney(route.params.amount ?? 0, locale) })} body={t("x.st.cOk.body")} primary={{ label: t("x.st.viewKhata"), onPress: () => navigation.navigate("Tabs") }} onBack={home} />;
+  if (out === "rejected") return <StateScreen header={t("x.st.complaint")} tone="danger" heading={t("x.st.cNo.title")} body={t("x.st.cNo.body", { reason: route.params.reason ?? "" })} primary={{ label: t("x.st.backOrder"), onPress: home }} onBack={home} />;
+  if (r.data && left <= 0) return <StateScreen header={t("x.st.complaint")} tone="warning" heading={t("x.st.cLate.title")} body={t("x.st.cLate.body")} primary={{ label: t("x.st.backOrder"), onPress: home }} onBack={home} />;
   const submit = async () => { setBusy(true); try { await new Promise((ok) => setTimeout(ok, 400)); setDone(true); } catch { toast(t("state.error"), { kind: "error" }); } finally { setBusy(false); } };
   return (
     <Page header={<AppHeader title={t("x.rep.title")} subtitle={t("x.rep.window")} onBack={() => navigation.goBack()} backLabel={t("common.back")} />}
