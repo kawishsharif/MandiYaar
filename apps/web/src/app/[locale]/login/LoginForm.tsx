@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { formatPhone, isValidPhone, isValidPin, makeT, mockAuth, normalizePhone, type Locale, type LoginError, type MessageKey } from "@mandiyaar/shared";
 import { supportPhone } from "@/lib/config";
+import { Logo } from "@/components/Logo";
 
 // Sign in = mobile number + 4-digit PIN. No SMS/OTP. The SERVER returns the role; the user never picks one (guide 1.1, 7.3).
 export function LoginForm({ locale }: { locale: Locale }) {
@@ -32,27 +33,33 @@ export function LoginForm({ locale }: { locale: Locale }) {
   }
   const msg = error ? t(`login.error.${error}` as MessageKey, { phone: supportPhone }) : null;
   return (
-    <main className="auth">
-      <form className="card panel" onSubmit={submit} noValidate>
-        <h1 className="h2" style={{ fontSize: 28 }}>{t("login.title")}</h1>
-        {msg && <p role="alert" className={`alert${error === "pending" || error === "useApp" ? " warn" : ""}`}>{msg}</p>}
-        <div className="field">
-          <label htmlFor="phone">{t("login.phone")}</label>
-          <input id="phone" className="input ltr" dir="ltr" inputMode="numeric" autoComplete="tel" placeholder={t("login.phoneHint")}
-            value={phone} maxLength={13} aria-invalid={phoneBad} aria-describedby={phoneBad ? "phone-err" : undefined}
-            onChange={(e) => setPhone(formatPhone(e.target.value.replace(/[^\d\s-]/g, "")))} />
-          {phoneBad && <p id="phone-err" className="err">{t("login.error.phone")}</p>}
-        </div>
-        <div className="field">
-          <label htmlFor="pin">{t("login.pin")}</label>
-          <input id="pin" className="input ltr" dir="ltr" type="password" inputMode="numeric" autoComplete="current-password" maxLength={4}
-            value={pin} aria-invalid={pinBad} aria-describedby={pinBad ? "pin-err" : undefined}
-            onChange={(e) => setPin(e.target.value.replace(/\D/g, ""))} />
-          {pinBad && <p id="pin-err" className="err">{t("login.error.pin")}</p>}
-        </div>
-        <button className="btn btn-primary btn-block" disabled={busy} aria-busy={busy}>{busy ? t("common.loading") : t("login.submit")}</button>
-        <Link className="link" href={`/${locale}/login?new=1`}>{t("login.noAccount")}</Link>
-      </form>
-    </main>
+    <>
+      <header className="topbar"><div className="container topbar-in" style={{ gridTemplateColumns: "1fr auto" }}>
+        <Link href={`/${locale}`} className="brand" aria-label={t("brand.name")}><Logo /><b>{t("brand.name")}</b></Link>
+        <Link className="btn btn-primary" style={{ minHeight: 40 }} href={`/${locale}/signup`}>{t("ws.becomeClient")}</Link></div></header>
+      <main className="container two" style={{ paddingBlock: 24 }}>
+        <form onSubmit={submit} noValidate style={{ display: "grid", gap: 12, maxWidth: 440 }}>
+          <h1 className="page-title" style={{ margin: 0, fontSize: 32 }}>{t("ws.loginTitle")}</h1>
+          {msg && <p role="alert" className={`alert${error === "pending" || error === "useApp" ? " warn" : ""}`}>{msg}</p>}
+          <div className="field">
+            <label htmlFor="phone" style={{ fontSize: 13, fontWeight: 500 }}>{t("login.phoneLabel")}</label>
+            <input id="phone" className="input ltr" dir="ltr" inputMode="numeric" autoComplete="tel" placeholder="+92 300 1234567"
+              value={phone} maxLength={13} aria-invalid={phoneBad} aria-describedby={phoneBad ? "phone-err" : undefined}
+              onChange={(e) => setPhone(formatPhone(e.target.value.replace(/[^\d\s-]/g, "")))} />
+            {phoneBad && <p id="phone-err" className="err">{t("login.error.phone")}</p>}
+          </div>
+          <div className="field">
+            <label htmlFor="pin" style={{ fontSize: 13, fontWeight: 500 }}>{t("login.pinLabel")}</label>
+            <input id="pin" className="input ltr" dir="ltr" type="password" inputMode="numeric" autoComplete="current-password" maxLength={4}
+              value={pin} aria-invalid={pinBad} aria-describedby={pinBad ? "pin-err" : undefined}
+              onChange={(e) => setPin(e.target.value.replace(/\D/g, ""))} />
+            {pinBad && <p id="pin-err" className="err">{t("login.error.pin")}</p>}
+          </div>
+          <button className="btn btn-primary" style={{ justifySelf: "start" }} disabled={busy} aria-busy={busy}>{busy ? t("common.loading") : t("login.submitBtn")}</button>
+          <p className="muted" style={{ fontSize: 13 }}>{t("ws.forgot")} {supportPhone}</p>
+        </form>
+        <div className="hero-img" role="img" aria-label="" />
+      </main>
+    </>
   );
 }

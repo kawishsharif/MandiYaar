@@ -40,7 +40,7 @@ export default async function Landing({ params }: { params: Promise<{ locale: Lo
             <span className="theme-slot"><ThemeToggle label="Theme" /></span>
             <Link className="icon-btn" href={`/${other}`} hrefLang={other} lang={other === "ur" ? "ur" : "en"} style={{ display: "grid", placeItems: "center" }}>{t("nav.language")}</Link>
             <Link className="btn btn-secondary hide-sm" href={`/${locale}/login`}>{t("nav.signIn")}</Link>
-            <Link className="btn btn-primary" href={`/${locale}/login?new=1`}>{t("nav.getStarted")}</Link>
+            <Link className="btn btn-primary" href={`/${locale}/signup`}>{t("nav.getStarted")}</Link>
           </div>
         </div>
       </header>
@@ -51,7 +51,7 @@ export default async function Landing({ params }: { params: Promise<{ locale: Lo
             <p className="lede">{t("hero.body")}</p>
             {locale === "en" && <p className="tagline" lang="ur" dir="rtl">{t("hero.tagline")}</p>}
             <div className="row">
-              <Link className="btn btn-primary" href={`/${locale}/login?new=1`}>{t("hero.create")}</Link>
+              <Link className="btn btn-primary" href={`/${locale}/signup`}>{t("hero.create")}</Link>
               <Link className="btn btn-secondary" href={`/${locale}/login`}>{t("nav.signIn")}</Link>
             </div>
           </div>
@@ -102,7 +102,7 @@ export default async function Landing({ params }: { params: Promise<{ locale: Lo
           <h2 className="h2">{t("cta.title")}</h2>
           <p className="sub" style={{ marginTop: 0 }}>{t("cta.body")}</p>
           <div className="row" style={{ justifyContent: "center" }}>
-            <Link className="btn btn-primary" href={`/${locale}/login?new=1`}>{t("hero.create")}</Link>
+            <Link className="btn btn-primary" href={`/${locale}/signup`}>{t("hero.create")}</Link>
             <Link className="btn btn-secondary" href={`/${locale}/login`}>{t("nav.signIn")}</Link>
           </div>
         </section>
