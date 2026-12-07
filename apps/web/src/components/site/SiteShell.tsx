@@ -3,7 +3,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { makeT, otherLocale, type Locale, type MessageKey } from "@mandiyaar/shared";
-import { supportPhone } from "@/lib/config";
+import { hasSupportPhone, supportPhone } from "@/lib/config";
 import { useProfile, useSession } from "@/lib/hooks";
 import { ThemeToggle } from "../ThemeToggle";
 import { Logo } from "../Logo";
@@ -21,7 +21,7 @@ export function SiteShell({ locale, children }: { locale: Locale; children: Reac
       <header className="topbar"><div className="container topbar-in">
         <Link href={`/${locale}/app/order`} className="brand" aria-label={t("brand.name")}><Logo /><b>{t("brand.name")}</b></Link>
         <nav className="links" aria-label="Main">{links.map(([k, key]) => <Link key={k} href={`/${locale}/app/${k}`} aria-current={cur(k) ? "page" : undefined}>{t(key as MessageKey)}</Link>)}</nav>
-        <div className="who"><span className="sup">{profile?.name ? `${profile.name} · ` : ""}{t("ws.support", { phone: supportPhone })}</span>
+        <div className="who"><span className="sup">{profile?.name ? `${profile.name} · ` : ""}{t("ws.support", { phone: (hasSupportPhone ? supportPhone : t("ws.phoneTbd")) })}</span>
           <ThemeToggle label="Theme" /><Link className="mini" href={swap} lang={other} style={{ display: "grid", placeItems: "center" }}>{t("nav.language")}</Link>
           <button className="mini" onClick={() => { try { localStorage.removeItem("session"); } catch {} router.replace(`/${locale}`); }}>{t("home.logout")}</button></div>
       </div></header>

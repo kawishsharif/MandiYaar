@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { formatPhone, isValidPhone, isValidPin, makeT, mockAuth, normalizePhone, type Locale, type LoginError, type MessageKey } from "@mandiyaar/shared";
-import { supportPhone } from "@/lib/config";
+import { hasSupportPhone, supportPhone } from "@/lib/config";
 import { Logo } from "@/components/Logo";
 
 // Sign in = mobile number + 4-digit PIN. No SMS/OTP. The SERVER returns the role; the user never picks one (guide 1.1, 7.3).
@@ -31,7 +31,7 @@ export function LoginForm({ locale }: { locale: Locale }) {
       router.push(r.session.role === "client" ? `/${locale}/app/order` : `/${locale}/home`);
     } catch { setError("network"); } finally { setBusy(false); }
   }
-  const msg = error ? t(`login.error.${error}` as MessageKey, { phone: supportPhone }) : null;
+  const msg = error ? t(`login.error.${error}` as MessageKey, { phone: (hasSupportPhone ? supportPhone : t("ws.phoneTbd")) }) : null;
   return (
     <>
       <header className="topbar"><div className="container topbar-in" style={{ gridTemplateColumns: "1fr auto" }}>
@@ -56,7 +56,7 @@ export function LoginForm({ locale }: { locale: Locale }) {
             {pinBad && <p id="pin-err" className="err">{t("login.error.pin")}</p>}
           </div>
           <button className="btn btn-primary" style={{ justifySelf: "start" }} disabled={busy} aria-busy={busy}>{busy ? t("common.loading") : t("login.submitBtn")}</button>
-          <p className="muted" style={{ fontSize: 13 }}>{t("ws.forgot")} {supportPhone}</p>
+          <p className="muted" style={{ fontSize: 13 }}>{t("ws.forgot")} {(hasSupportPhone ? supportPhone : t("ws.phoneTbd"))}</p>
         </form>
         <div className="hero-img" role="img" aria-label="" />
       </main>

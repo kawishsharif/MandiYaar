@@ -566,5 +566,7 @@
   "x.st.cNo.body": "Reason: {{reason}}",
   "x.st.cLate.title": "Complaint time has ended",
   "x.st.cLate.body": "Complaints are accepted for 3 hours after delivery.",
-  "x.st.complaint": "Complaint"
+  "x.st.complaint": "Complaint",
+  "notif.m.paymentChecking": "Your payment is being checked",
+  "ws.phoneTbd": "phone to be supplied"
 }

@@ -137,7 +137,7 @@ export function NotificationsScreen({ navigation }: P<"Notifications">) {
     <Page header={<AppHeader title={t("notif.title")} onBack={() => navigation.goBack()} backLabel={t("common.back")} />}>
       {r.loading && !r.data ? <SkeletonList n={3} /> : r.error && !r.data ? <ErrorState onRetry={r.reload} /> : !r.data?.length ? <EmptyState title={t("notif.empty")} /> :
         groups.filter(([, l]) => l.length).map(([h, l]) => <View key={h} style={{ gap: 8 }}><Text variant="h2" accessibilityRole="header">{h}</Text>
-          <View style={{ marginHorizontal: -16 }}>{l.map((n) => <Row key={n.id} icon={n.target.kind === "payment" ? "cash" : n.target.kind === "order" ? "checkCircle" : "clock"} title={n.title}
+          <View style={{ marginHorizontal: -16 }}>{l.map((n) => <Row key={n.id} icon={n.target.kind === "payment" ? "cash" : n.target.kind === "order" ? "checkCircle" : "clock"} title={n.title.startsWith("notif.m.") ? t(n.title as MessageKey) : n.title}
             onPress={() => (n.target.kind === "order" ? navigation.navigate("OrderDetail", { id: n.target.id }) : navigation.navigate("Pay"))} />)}</View></View>)}
     </Page>
   );

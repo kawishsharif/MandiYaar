@@ -3,7 +3,7 @@ import { makeT, otherLocale, type Locale, type MessageKey } from "@mandiyaar/sha
 import { CutoffCard } from "@/components/CutoffCard";
 import { Logo } from "@/components/Logo";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import { supportPhone } from "@/lib/config";
+import { hasSupportPhone, supportPhone } from "@/lib/config";
 
 export const dynamic = "force-dynamic"; // cutoff must use fresh SERVER time
 
@@ -109,7 +109,7 @@ export default async function Landing({ params }: { params: Promise<{ locale: Lo
       </main>
       <footer className="footer"><div className="container" style={{ display: "flex", flexDirection: "column", gap: 8 }}>
         <p style={{ fontWeight: 600 }}>{t("footer.name")}</p>
-        <p className="small">{t("footer.support", { phone: supportPhone })}</p>
+        <p className="small">{t("footer.support", { phone: (hasSupportPhone ? supportPhone : t("ws.phoneTbd")) })}</p>
         <p className="small">{t("footer.copy")}</p>
       </div></footer>
     </>

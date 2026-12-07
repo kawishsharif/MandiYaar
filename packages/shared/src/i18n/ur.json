@@ -566,5 +566,7 @@
   "x.st.cNo.body": "وجہ: {{reason}}",
   "x.st.cLate.title": "شکایت کا وقت ختم ہو گیا",
   "x.st.cLate.body": "شکایت ڈیلیوری کے 3 گھنٹے بعد تک قبول ہوتی ہے۔",
-  "x.st.complaint": "شکایت"
+  "x.st.complaint": "شکایت",
+  "notif.m.paymentChecking": "آپ کی ادائیگی کی جانچ ہو رہی ہے",
+  "ws.phoneTbd": "فون نمبر جلد دیا جائے گا"
 }
