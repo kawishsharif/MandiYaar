@@ -1,5 +1,8 @@
 node_modules
 .next
-src/app/tokens.css
-next-env.d.ts
+.expo
+dist
 *.tsbuildinfo
+next-env.d.ts
+apps/web/src/app/tokens.css
+packages/shared/src/tokens.ts
