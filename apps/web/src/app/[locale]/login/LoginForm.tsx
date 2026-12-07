@@ -27,7 +27,7 @@ export function LoginForm({ locale }: { locale: Locale }) {
       if (!r.ok) return setError(r.error);
       if (r.session.role === "driver" || r.session.role === "mandi") return setError("useApp");
       try { localStorage.setItem("session", JSON.stringify(r.session)); } catch {}
-      router.push(`/${locale}/home`);
+      router.push(r.session.role === "client" ? `/${locale}/app/order` : `/${locale}/home`);
     } catch { setError("network"); } finally { setBusy(false); }
   }
   const msg = error ? t(`login.error.${error}` as MessageKey, { phone: supportPhone }) : null;

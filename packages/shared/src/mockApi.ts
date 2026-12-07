@@ -8,6 +8,8 @@ import { sampleProducts, sampleStops } from "./mockData";
  * `offline` lets you demo/test the offline queue; `serverNow()` is the single clock the UI must use (guide 7.1).
  */
 export interface Profile { phone: string; name: string; type: "business" | "household"; tier: Tier; creditLimit: number; householdMinimum: number; hasOverdueBill: boolean; aiBotEnabled: boolean; prepaid: boolean }
+export interface Bill { id: string; period: string; amount: number; status: "paid" | "due" | "overdue"; pdfUrl: string }
+export interface StandingOrder { id: string; days: number[]; lines: CartLine[]; active: boolean }
 export interface Notification { id: string; at: string; title: string; target: { kind: "order" | "payment" | "run"; id: string }; read: boolean }
 const wait = (ms = 350) => new Promise((r) => setTimeout(r, ms));
 const iso = (d = new Date()) => d.toISOString();
@@ -56,6 +58,12 @@ export class MockBackend {
     await this.gate(); const pay: Payment = { id: `p${this.payments.length + 1}`, amount: p.amount, method: p.method, status: "pending", at: iso() }; this.payments.push(pay); return pay;
   }
   async getNotifications(): Promise<Notification[]> { await this.gate(); return this.notifications; }
+
+  private bills: Bill[] = [{ id: "b1", period: "2026-11", amount: 18400, status: "paid", pdfUrl: "#" }, { id: "b2", period: "2026-12", amount: 4200, status: "due", pdfUrl: "#" }];
+  private standing: StandingOrder[] = [{ id: "so1", days: [1, 2, 3, 4, 5, 6], lines: [{ productId: "tomato", unit: "kg", qty: 10, priceAtAdd: 0 }], active: true }];
+  async getBills(): Promise<Bill[]> { await this.gate(); return this.bills; }
+  async getStandingOrders(): Promise<StandingOrder[]> { await this.gate(); return structuredClone(this.standing); }
+  async saveStandingOrder(o: StandingOrder): Promise<void> { await this.gate(); const i = this.standing.findIndex((x) => x.id === o.id); if (i >= 0) this.standing[i] = o; else this.standing.push(o); }
 
   // Mandi person
   async getBuyList(): Promise<BuyItem[]> { await this.gate(); return structuredClone(this.buy); }

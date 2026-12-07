@@ -1,12 +1,21 @@
 {
   "name": "mandiyaar",
   "private": true,
-  "workspaces": ["packages/*", "apps/*"],
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
   "scripts": {
     "tokens": "node scripts/build-tokens.mjs",
     "web": "npm run tokens && npm run dev -w @mandiyaar/web",
     "app": "npm run tokens && npm run start -w @mandiyaar/app",
     "typecheck": "npm run tokens && npm run typecheck -ws --if-present",
     "postinstall": "node scripts/build-tokens.mjs"
+  },
+  "overrides": {
+    "react": "19.0.0",
+    "react-dom": "19.0.0",
+    "@types/react": "19.0.14",
+    "@types/react-dom": "19.0.4"
   }
 }
