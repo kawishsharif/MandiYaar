@@ -19,11 +19,11 @@ const LinkRow = ({ icon, title, sub, onPress }: { icon: IconName; title: string;
 };
 
 // C20 Profile (shared by every role): who you are, language, theme, support, logout. Clients also get Standing orders and Bills.
-export default function ProfileScreen({ size = "M", navigation }: { size?: "M" | "L"; navigation?: { getParent: () => { navigate: (n: string) => void } | undefined } }) {
+export default function ProfileScreen({ size = "M", navigation, onBack }: { onBack?: () => void; size?: "M" | "L"; navigation?: { getParent: () => { navigate: (n: string) => void } | undefined } }) {
   const { t, locale, setLocale } = useI18n(); const { mode, setMode, colors } = useTheme(); const { logout, session } = useAuth(); const { pending } = useQueue(); const { profile } = useProfile();
   const stack = navigation?.getParent(); const standing = useAsync(() => (stack ? backend.getStandingOrders() : Promise.resolve([])));
   return (
-    <Page header={<AppHeader title={t("profile.title")} />}
+    <Page header={<AppHeader title={t("profile.title")} onBack={onBack} backLabel={t("common.back")} />}
       bottom={<>{pending > 0 && <Text variant="caption" muted style={{ textAlign: "center" }}>{t("profile.logoutWarn", { n: pending })}</Text>}
         {pending > 0 && <Button size={size} kind="secondary" label={t("common.retry")} onPress={() => void queue.flush()} />}
         <Button size={size} kind="ghost" disabled={pending > 0} label={t("profile.logout")} onPress={() => void logout()} /></>}>

@@ -1,22 +1,30 @@
-import { useState } from "react";
-import type { BuyItem } from "@mandiyaar/shared";
+import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { useI18n } from "../i18n";
-import { Tab, useTabOptions } from "./RoleNavigator";
+import { Tab, tabIcon, useTabOptions } from "./RoleNavigator";
+import type { MandiStack } from "./types";
 import ProfileScreen from "../screens/Profile";
-import { BuyItemScreen, BuyListScreen, CashScreen, HandoverScreen } from "../screens/Mandi";
+import { BuyItemScreen, BuyListScreen, CashScreen, HandoverScreen, HistoryScreen, ShortScreen } from "../screens/Mandi";
 
-function BuyTab() { // M1 -> M2 (one screen code per route; M2b/M3 are states inside)
-  const [item, setItem] = useState<BuyItem | null>(null);
-  return item ? <BuyItemScreen key={item.productId + item.unit} item={item} onDone={() => setItem(null)} /> : <BuyListScreen onOpen={setItem} />;
-}
-export default function MandiTabs() {
+const Stack = createNativeStackNavigator<MandiStack>();
+function Tabs() {
   const { t } = useI18n(); const opts = useTabOptions();
   return (
     <Tab.Navigator screenOptions={{ ...opts, tabBarStyle: { ...opts.tabBarStyle, minHeight: 72 } }}>
-      <Tab.Screen name="buy" component={BuyTab} options={{ title: t("tab.buy") }} />
-      <Tab.Screen name="cash" component={CashScreen} options={{ title: t("tab.cash") }} />
-      <Tab.Screen name="handover" component={HandoverScreen} options={{ title: t("tab.handover") }} />
-      <Tab.Screen name="profile" options={{ title: t("tab.profile") }}>{() => <ProfileScreen size="L" />}</Tab.Screen>
+      <Tab.Screen name="buy" component={BuyListScreen as never} options={{ title: t("tab.buylist"), tabBarIcon: tabIcon("cart") }} />
+      <Tab.Screen name="cash" component={CashScreen as never} options={{ title: t("tab.cash"), tabBarIcon: tabIcon("cash") }} />
+      <Tab.Screen name="history" component={HistoryScreen} options={{ title: t("tab.history"), tabBarIcon: tabIcon("history") }} />
     </Tab.Navigator>
+  );
+}
+// M1-M6 + settings (M10, reached from the gear). One stack so Back always returns to the list.
+export default function MandiTabs() {
+  return (
+    <Stack.Navigator screenOptions={{ headerShown: false }}>
+      <Stack.Screen name="Tabs" component={Tabs} />
+      <Stack.Screen name="Buy" component={BuyItemScreen} />
+      <Stack.Screen name="Short" component={ShortScreen} />
+      <Stack.Screen name="Handover" component={HandoverScreen} />
+      <Stack.Screen name="Settings">{({ navigation }) => <ProfileScreen size="L" onBack={navigation.goBack} />}</Stack.Screen>
+    </Stack.Navigator>
   );
 }

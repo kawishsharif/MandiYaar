@@ -5,8 +5,9 @@ import { useTheme } from "../theme";
  * Stand-in icon set (24px, 2px strokes) until the exported Material Symbols Rounded SVGs from Figma are dropped in.
  * Active tab = filled variant (guide 4). Same names as the Figma Foundations page.
  */
-export type IconName = "home" | "grid" | "orders" | "wallet" | "person" | "bell" | "search" | "mic" | "plus" | "minus" | "check" | "back" | "clock" | "history" | "checkCircle" | "cart" | "leaf" | "alert" | "copy" | "camera" | "cash";
+export type IconName = "home" | "grid" | "orders" | "wallet" | "person" | "bell" | "search" | "mic" | "plus" | "minus" | "check" | "back" | "clock" | "history" | "checkCircle" | "cart" | "leaf" | "alert" | "copy" | "camera" | "cash" | "settings";
 const P: Record<IconName, { d: string[]; circle?: [number, number, number]; fillable?: boolean }> = {
+  settings: { d: ["M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"], circle: [12, 12, 3.5] },
   copy: { d: ["M9 9h10v11H9z", "M5 15V4h10"] },
   camera: { d: ["M4 8h4l2-3h4l2 3h4v11H4z"], circle: [12, 13, 3.5] },
   cash: { d: ["M3 7h18v10H3z", "M7 12h.01", "M17 12h.01"], circle: [12, 12, 2.5] },

@@ -19,12 +19,13 @@ export function Wordmark({ size = 44 }: { size?: number }) {
 }
 
 /** App header: optional back, title + subtitle, bell. Matches C6/C7/C9 frames. */
-export function AppHeader({ title, subtitle, onBack, onBell, leading, backLabel }: { title: string; subtitle?: string; onBack?: () => void; onBell?: () => void; leading?: ReactNode; backLabel?: string }) {
+export function AppHeader({ title, subtitle, onBack, onBell, onSettings, leading, backLabel }: { onSettings?: () => void; title: string; subtitle?: string; onBack?: () => void; onBell?: () => void; leading?: ReactNode; backLabel?: string }) {
   const { colors } = useTheme();
   return (
     <View style={[s.header, { backgroundColor: colors.bg }]}>
       {onBack ? <Pressable accessibilityRole="button" accessibilityLabel={backLabel ?? "Back"} onPress={onBack} style={s.hit}><View style={{ transform: [{ scaleX: useI18n().locale === "ur" ? -1 : 1 }] }}><Icon name="back" /></View></Pressable> : leading}
       <View style={{ flex: 1 }}><Text variant="h2" style={{ fontWeight: "700" }} accessibilityRole="header">{title}</Text>{subtitle ? <Text variant="caption" muted>{subtitle}</Text> : null}</View>
+      {onSettings ? <Pressable accessibilityRole="button" accessibilityLabel="Settings" onPress={onSettings} style={s.hit}><Icon name="settings" /></Pressable> : null}
       {onBell ? <Pressable accessibilityRole="button" accessibilityLabel="Notifications" onPress={onBell} style={s.hit}><Icon name="bell" /></Pressable> : null}
     </View>
   );

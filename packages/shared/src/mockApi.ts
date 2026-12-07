@@ -67,6 +67,8 @@ export class MockBackend {
 
   // Mandi person
   async getBuyList(): Promise<BuyItem[]> { await this.gate(); return structuredClone(this.buy); }
+  async getPurchases(): Promise<Purchase[]> { await this.gate(); return structuredClone(this.purchases); }
+  async getHistory(): Promise<{ date: string; items: number; total: number }[]> { await this.gate(); return [{ date: "2026-12-07", items: 12, total: 46200 }, { date: "2026-12-06", items: 10, total: 39800 }, { date: "2026-12-05", items: 11, total: 41350 }]; }
   async getCash(): Promise<{ given: number; spent: number }> { await this.gate(); return { given: this.cashGiven, spent: this.purchases.reduce((s, x) => s + x.paid, 0) }; }
   async recordPurchase(p: Purchase) { await this.gate(); this.purchases.push(p); const i = this.buy.find((b) => b.productId === p.productId && b.unit === p.unit); if (i) { i.bought += p.qty; i.paid += p.paid; } }
   // Driver
