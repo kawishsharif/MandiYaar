@@ -37,3 +37,8 @@ Set `NEXT_PUBLIC_SUPPORT_PHONE` / `EXPO_PUBLIC_SUPPORT_PHONE` for the support nu
 | App: client, mandi, driver | Built; typechecks and bundles for Android; **not run on a device/emulator** |
 | Offline queue | Unit-tested (ordered, local-first, never loses entries); SQLite adapter and NetInfo sync untested on device |
 | Not built yet | AI voice bot UI (C21/M7/D12), Storybook, push notifications (FCM), admin bespoke layouts/charts, live map tiles, real API, Figma pixel pass, icons (Material Symbols), splash/C1 language screen, sign-up forms (L3/C3–C5/W9), mandi M3/M6/M8-M14 and driver D2-D3/D6-D16 extras |
+
+## Figma pass status (app)
+Rebuilt against the frames (English, light): client C1-C13, C16-C20 and sign-up C3-C5; mandi M1-M6 + settings; driver D1-D8, D9 profile.
+Still to do: C14/C15/C21/C22, Urdu/dark checks of every screen, all empty/error/offline/permission variants, D10-D16, the website and the admin panel pass,
+and real Figma assets (logo, photos, illustrations, Material Symbols). The driver "Location shared with admin" bar is not built (needs expo-location and a backend).

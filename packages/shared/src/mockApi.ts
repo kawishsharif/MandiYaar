@@ -1,6 +1,6 @@
 import { NetworkError, type QueueItem } from "./offlineQueue";
 import { getCutoff, type CutoffInfo } from "./cutoff";
-import { cartTotal, type BuyItem, type CartLine, type Khata, type KhataEntry, type Order, type Payment, type Product, type Purchase, type Stop, type Tier } from "./domain";
+import { cartTotal, type BuyItem, type CartLine, type Khata, type KhataEntry, type Order, type Payment, type Product, type Purchase, type Pickup, type Stop, type Tier } from "./domain";
 import { sampleProducts, sampleStops } from "./mockData";
 
 /**
@@ -72,6 +72,7 @@ export class MockBackend {
   async getCash(): Promise<{ given: number; spent: number }> { await this.gate(); return { given: this.cashGiven, spent: this.purchases.reduce((s, x) => s + x.paid, 0) }; }
   async recordPurchase(p: Purchase) { await this.gate(); this.purchases.push(p); const i = this.buy.find((b) => b.productId === p.productId && b.unit === p.unit); if (i) { i.bought += p.qty; i.paid += p.paid; } }
   // Driver
+  async getPickups(): Promise<Pickup[]> { await this.gate(); return [{ id: "p1", name: "Rafiq", area: "I-11 Sabzi Mandi", items: [{ productId: "tomato", unit: "kg", qty: 120 }, { productId: "onion", unit: "kg", qty: 60 }] }]; }
   async getRun(): Promise<Stop[]> { await this.gate(); return structuredClone(this.stops); }
   async markDelivered(stopId: string, photoUri: string) { await this.gate(); void photoUri; const s = this.stops.find((x) => x.id === stopId); if (s) s.done = true; }
 

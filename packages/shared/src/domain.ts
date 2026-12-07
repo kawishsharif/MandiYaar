@@ -53,4 +53,5 @@ export const priceLooksOff = (paid: number, qty: number, expectedPerUnit: number
 
 // ---- Driver ----
 export interface Stop { id: string; client: string; area: string; items: { productId: string; unit: UnitCode; qty: number }[]; mapsQuery: string; done: boolean }
+export interface Pickup { id: string; name: string; area: string; items: { productId: string; unit: UnitCode; qty: number }[] }
 export const mapsUrl = (q: string) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
