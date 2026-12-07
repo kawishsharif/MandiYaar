@@ -34,7 +34,7 @@ export function useTabOptions() {
   const { colors } = useTheme();
   return useMemo(() => ({
     headerShown: false,
-    tabBarActiveTintColor: colors.primary, tabBarInactiveTintColor: colors.textMuted,
+    tabBarIcon: () => null, tabBarLabelStyle: { fontSize: 13, fontFamily: "Inter_600SemiBold", paddingBottom: 8 }, tabBarItemStyle: { justifyContent: "center" as const }, tabBarActiveTintColor: colors.primary, tabBarInactiveTintColor: colors.textMuted,
     tabBarStyle: { backgroundColor: colors.surface, borderTopColor: colors.border, minHeight: 64 },
   }), [colors]);
 }

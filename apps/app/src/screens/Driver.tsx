@@ -19,9 +19,9 @@ export function RunScreen({ onOpen }: { onOpen: (s: Stop) => void }) {
       {r.loading && !r.data ? <SkeletonList h={88} /> : r.error && !r.data ? <ErrorState onRetry={r.reload} /> : !r.data?.length ? <EmptyState title={t("d.run.empty")} /> :
         <>
           {open.length === 0 && <Card tone="primary"><Text variant="h1">{t("d.done")}</Text></Card>}
-          {r.data.map((s, i) => (
+          {r.data.map((s) => (
             <Pressable key={s.id} accessibilityRole="button" disabled={s.done} onPress={() => onOpen(s)} style={{ minHeight: 56, opacity: s.done ? 0.5 : 1 }}>
-              <Card tone={s.done ? "primary" : undefined}><Text variant="caption" muted>{i === open.indexOf(s) && !s.done ? t("d.stop.next") : ""}</Text>
+              <Card tone={s.done ? "primary" : undefined}><Text variant="caption" muted>{s === open[0] ? t("d.stop.next") : ""}</Text>
                 <Text variant="bodyL" style={{ fontWeight: "600" }}>{s.client}</Text><Text variant="bodyL" muted>{s.area}</Text></Card></Pressable>))}
         </>}
     </Screen>

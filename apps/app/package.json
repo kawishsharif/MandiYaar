@@ -13,6 +13,7 @@
     "@expo-google-fonts/inter": "^0.4.2",
     "@expo-google-fonts/noto-naskh-arabic": "^0.4.5",
     "@expo-google-fonts/noto-nastaliq-urdu": "^0.4.2",
+    "@expo/metro-runtime": "~5.0.4",
     "@mandiyaar/shared": "*",
     "@react-native-community/netinfo": "^11.4.1",
     "@react-navigation/bottom-tabs": "^7.3.0",
@@ -29,9 +30,11 @@
     "expo-status-bar": "~2.2.0",
     "expo-updates": "~0.28.0",
     "react": "19.0.0",
+    "react-dom": "^19.0.0",
     "react-native": "0.79.5",
     "react-native-safe-area-context": "5.4.0",
-    "react-native-screens": "~4.11.1"
+    "react-native-screens": "~4.11.1",
+    "react-native-web": "^0.20.0"
   },
   "devDependencies": {
     "@types/react": "19.0.14",

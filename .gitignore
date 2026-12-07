@@ -7,3 +7,4 @@ next-env.d.ts
 apps/web/src/app/tokens.css
 packages/shared/src/tokens.ts
 apps/admin/src/app/tokens.css
+dist-web
