@@ -1,23 +1,34 @@
-import Placeholder from "../screens/Placeholder";
-import { useAuth } from "../auth";
+import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { useI18n } from "../i18n";
 import { Tab, useTabOptions } from "./RoleNavigator";
-import { Pressable, Text } from "react-native";
+import type { ClientStack } from "./types";
+import { KhataScreen, NotificationsScreen, OrderDetailScreen, OrdersScreen, PayScreen } from "../screens/client/Account";
+import { CartScreen, CatalogScreen, HomeScreen, OrderPlacedScreen, ProductScreen } from "../screens/client/Shop";
+import ProfileScreen from "../screens/Profile";
 
-export default function ClientTabs() {
+const Stack = createNativeStackNavigator<ClientStack>();
+function Tabs() {
   const { t } = useI18n(); const opts = useTabOptions();
   return (
     <Tab.Navigator screenOptions={opts}>
-      <Tab.Screen name="home" options={{ title: t("tab.home") }}>{() => <Placeholder code="C6" title={t("home.client")} />}</Tab.Screen>
-      <Tab.Screen name="catalog" options={{ title: t("tab.catalog") }}>{() => <Placeholder code="C7" title={t("tab.catalog")} />}</Tab.Screen>
-      <Tab.Screen name="cart" options={{ title: t("tab.cart") }}>{() => <Placeholder code="C9" title={t("tab.cart")} />}</Tab.Screen>
-      <Tab.Screen name="khata" options={{ title: t("tab.khata") }}>{() => <Placeholder code="C16" title={t("tab.khata")} />}</Tab.Screen>
-      <Tab.Screen name="profile" options={{ title: t("tab.profile") }} component={Profile} />
+      <Tab.Screen name="home" component={HomeScreen as never} options={{ title: t("tab.home") }} />
+      <Tab.Screen name="catalog" component={CatalogScreen as never} options={{ title: t("tab.catalog") }} />
+      <Tab.Screen name="cart" component={CartScreen as never} options={{ title: t("tab.cart") }} />
+      <Tab.Screen name="orders" component={OrdersScreen as never} options={{ title: t("tab.orders") }} />
+      <Tab.Screen name="khata" component={KhataScreen as never} options={{ title: t("tab.khata") }} />
+      <Tab.Screen name="profile" component={ProfileScreen as never} options={{ title: t("tab.profile") }} />
     </Tab.Navigator>
   );
 }
-export function Profile() {
-  const { logout, session } = useAuth(); const { t } = useI18n();
-  return (<><Placeholder code="C20" title={t("tab.profile")} />
-    <Pressable accessibilityRole="button" onPress={logout} style={{ padding: 16, minHeight: 48 }}><Text>{t("home.logout")} · {session?.phone}</Text></Pressable></>);
+export default function ClientTabs() {
+  return (
+    <Stack.Navigator screenOptions={{ headerShown: false }}>
+      <Stack.Screen name="Tabs" component={Tabs} />
+      <Stack.Screen name="Product" component={ProductScreen} />
+      <Stack.Screen name="OrderPlaced" component={OrderPlacedScreen} options={{ gestureEnabled: false }} />
+      <Stack.Screen name="OrderDetail" component={OrderDetailScreen} />
+      <Stack.Screen name="Pay" component={PayScreen} />
+      <Stack.Screen name="Notifications" component={NotificationsScreen} />
+    </Stack.Navigator>
+  );
 }
