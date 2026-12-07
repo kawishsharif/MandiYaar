@@ -31,7 +31,7 @@ export function HomeScreen({ navigation }: P<"Tabs">) {
   const next = standing.data?.find((s) => s.active);
   return (
     <Page header={<AppHeader leading={<LogoMark />} title={t("brand.name")} subtitle={profile ? `${profile.name} · ${profile.area}` : undefined} onBell={() => openNotifs(navigation)} />}
-      fab={profile?.aiBotEnabled ? <VoiceFab label={t("voice.open")} onPress={() => toast(t("voice.soon"))} /> : undefined}
+      fab={profile?.aiBotEnabled ? <VoiceFab label={t("voice.open")} onPress={() => navigation.navigate("Voice")} /> : undefined}
       bottom={last ? <Button size="L" label={t("c.home.repeat")} onPress={repeat} /> : undefined}>
       <Pill icon="clock" text={cutoff.state === "closed" ? t("cutoff.banner.closed") : t(cutoff.state === "closing-soon" ? "cutoff.banner.closing" : "cutoff.banner.countdown", { h, m })} tone={cutoff.state === "closed" ? "warning" : cutoff.state === "closing-soon" ? "warning" : "primary"} />
       {orders.loading && !orders.data ? <SkeletonList n={1} h={150} /> : last ? (
@@ -69,7 +69,7 @@ export function CatalogScreen({ navigation }: P<"Tabs">) {
   const total = cartTotal(lines);
   return (
     <Page header={<AppHeader title={t("c.catalog.title")} subtitle={profile ? t("c.catalog.sub", { tier: t(`tier.${profile.tier === "vip" ? "vip" : profile.tier}` as MessageKey), date: fmtDate(cutoff.deliveryDate, locale) }) : undefined} onBell={() => openNotifs(navigation)} />}
-      fab={profile?.aiBotEnabled ? <VoiceFab label={t("voice.open")} onPress={() => toast(t("voice.soon"))} /> : undefined}
+      fab={profile?.aiBotEnabled ? <VoiceFab label={t("voice.open")} onPress={() => navigation.navigate("Voice")} /> : undefined}
       bottom={lines.length ? <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
         <View><Text variant="caption" muted>{t(lines.length === 1 ? "c.catalog.items" : "c.catalog.itemsPlural", { n: lines.length })}</Text><Text variant="h1">{formatMoney(total, locale)}</Text></View>
         <Button size="L" label={t("c.catalog.viewCart")} onPress={() => navigation.getParent<any>()?.navigate("Cart")} style={{ paddingHorizontal: 28 }} /></View> : undefined}> {/* eslint-disable-line @typescript-eslint/no-explicit-any */}

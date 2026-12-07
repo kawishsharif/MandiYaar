@@ -48,3 +48,5 @@ Website: W2 login, W3-W8 client site and W9 sign-up rebuilt to the frames (table
 - Admin Figma pass: Clients (A6) + profile (A7), Orders (A8), Buying plan (A9), Dispatch (A11, tap-to-assign instead of drag) and Users and approvals (A16) now follow the frames. Still config tables: Products, Mandi cash, Complaints, Stock, Staff, AI logs, Reports, Payment accounts.
 
 - Admin Figma pass complete for A3 Products, A10 Mandi cash, A12 Live map (placeholder map, no tiles), A14 Complaints, A15 Stock, A17 Staff, A19 AI logs, A20-A23 Reports (tabs, sample figures) and A24 Payment accounts. These screens keep their data in the page for now (not the mock store). Not yet done: admin dialogs P1-P8 as separate frames, 1920 variants, A3b/A3c variants beyond the add/remove flow.
+
+- App Figma pass: C14 Standing order edit, C15/C15b Report a problem, C21 Order by voice (stages: start, listening, making, draft, not understood; transcript is a labelled SAMPLE until a speech service is connected, user always confirms), C22 Awaiting payment (screen built, not yet reachable from a real household flow). Demo data now has one past delivered order (ORD-0042).
