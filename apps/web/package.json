@@ -4,7 +4,7 @@
   "dependencies": {
     "@fontsource/baloo-2": "^5.1.0", "@fontsource/inter": "^5.1.0",
     "@fontsource/noto-naskh-arabic": "^5.1.0", "@fontsource/noto-nastaliq-urdu": "^5.1.0",
-    "@mandiyaar/shared": "*", "next": "^15.1.0", "react": "^19.0.0", "react-dom": "^19.0.0"
+    "@mandiyaar/shared": "*", "next": "^15.1.0", "react": "19.0.0", "react-dom": "19.0.0"
   },
-  "devDependencies": { "@types/node": "^22.0.0", "@types/react": "^19.0.0", "@types/react-dom": "^19.0.0", "typescript": "^5.6.0" }
+  "devDependencies": { "@types/node": "^22.0.0", "@types/react": "~19.0.10", "@types/react-dom": "^19.0.0", "typescript": "^5.6.0" }
 }

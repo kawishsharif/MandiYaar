@@ -1,0 +1,2 @@
+{ "expo": { "name": "MandiYaar", "slug": "mandiyaar", "version": "0.1.0", "orientation": "portrait", "userInterfaceStyle": "automatic",
+  "android": { "package": "pk.mandiyaar.app" }, "plugins": ["expo-secure-store", "expo-localization"] } }
