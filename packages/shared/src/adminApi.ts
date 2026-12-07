@@ -43,14 +43,14 @@ export class MockAdmin {
     products: mk(8, (i) => ({ name: ["Tomato", "Onion", "Potato", "Okra", "Banana", "Apple", "Coriander", "Lemon"][i], category: ["sabzi", "sabzi", "sabzi", "sabzi", "fruit", "fruit", "herbs", "others"][i], units: ["kg, peti", "kg, bori", "kg, bori", "kg", "dozen", "kg, peti", "gaddi", "kg, piece"][i], inStock: i !== 5 }), "pr"),
     pricing: mk(8, (i) => ({ product: ["Tomato", "Onion", "Potato", "Okra", "Banana", "Apple", "Coriander", "Lemon"][i], household: [120, 90, 80, 260, 220, 320, 40, 400][i], business: [110, 83, 74, 239, 202, 294, 37, 368][i], vip: [103, 77, 69, 224, 189, 275, 34, 344][i], published: false }), "pc"),
     clients: mk(25, (i) => ({ name: `Sample Client ${i + 1}`, type: i % 4 === 0 ? "household" : "business", area: ["F-7", "G-9", "Saddar", "I-8"][i % 4], balance: (i * 1370) % 9000, limit: i % 4 === 0 ? 0 : 20000, blocked: false }), "cl"),
-    orders: mk(30, (i) => ({ ref: `ORD-${String(i + 1).padStart(4, "0")}`, client: `Sample Client ${(i % 25) + 1}`, total: 900 + ((i * 731) % 8000), status: ["placed", "confirmed", "outForDelivery", "delivered"][i % 4] }), "or"),
-    "buying-plan": mk(8, (i) => ({ item: ["Tomato", "Onion", "Potato", "Okra", "Banana", "Apple", "Coriander", "Lemon"][i], needed: [120, 90, 70, 25, 30, 12, 60, 18][i], unit: ["kg", "kg", "kg", "kg", "dozen", "kg", "gaddi", "kg"][i], assigned: i < 4 ? "Mandi person 1" : "Mandi person 2" }), "bp"),
+    orders: mk(30, (i) => ({ ref: `ORD-${String(i + 1).padStart(4, "0")}`, client: `Sample Client ${(i % 25) + 1}`, total: 900 + ((i * 731) % 8000), status: ["placed", "confirmed", "outForDelivery", "delivered"][i % 4], source: ["App", "Web", "Bot", "Standing"][i % 4], delivery: `${8 - (i % 4 === 3 ? 1 : 0)} Dec` }), "or"),
+    "buying-plan": mk(8, (i) => ({ item: ["Tomato", "Onion", "Potato", "Okra", "Banana", "Apple", "Coriander", "Lemon"][i], needed: [120, 90, 70, 25, 30, 12, 60, 18][i], unit: ["kg", "kg", "kg", "kg", "dozen", "kg", "gaddi", "kg"][i], assigned: i < 4 ? "Rafiq" : "Akram", bought: [120, 50, 70, 0, 30, 12, 0, 18][i], amount: [9600, 4500, 5600, 0, 6000, 3500, 0, 6400][i], status: ["bought", "short", "bought", "pending", "bought", "bought", "pending", "bought"][i] }), "bp"),
     "mandi-cash": mk(3, (i) => ({ person: `Mandi person ${i + 1}`, given: 50000, spent: [41000, 12000, 0][i], dayClosed: false }), "mc"),
     dispatch: mk(4, (i) => ({ driver: `Driver ${i + 1}`, vehicle: i % 2 ? "Own Suzuki Ravi" : "Company Suzuki Ravi", stops: 6 + i, done: i * 2, lat: 33.68 + i * 0.01, lng: 73.04 + i * 0.01 }), "dr"),
     payments: mk(12, (i) => ({ client: `Sample Client ${i + 1}`, amount: 2000 + i * 500, method: i % 2 ? "bank" : "easypaisa", status: i < 8 ? "pending" : i === 8 ? "verified" : "rejected" }), "pm"),
     complaints: mk(6, (i) => ({ client: `Sample Client ${i + 1}`, order: `ORD-${String(i + 3).padStart(4, "0")}`, note: "Items short (sample)", amount: 300 + i * 100, status: i < 4 ? "open" : "approved" }), "cp"),
     stock: mk(8, (i) => ({ item: ["Tomato", "Onion", "Potato", "Okra", "Banana", "Apple", "Coriander", "Lemon"][i], bought: 100 + i * 5, delivered: 95 + i * 5 - (i % 3) * 3, wastage: (i % 3) * 3 }), "st"),
-    approvals: mk(7, (i) => ({ name: `Sample Applicant ${i + 1}`, phone: `0300000${String(100 + i)}`, role: ["business", "household", "driver", "mandi"][i % 4], status: "pending" }), "ap"),
+    approvals: mk(7, (i) => ({ name: `Sample Applicant ${i + 1}`, phone: `0300000${String(100 + i)}`, cnic: "00000-0000000-0", vehicle: i % 4 === 2 ? `${i % 2 ? "Own" : "Company"} · RIA ${5521 - i * 100}` : "—", role: ["business", "household", "driver", "mandi"][i % 4], status: "pending" }), "ap"),
     staff: mk(4, (i) => ({ name: Object.values(staff)[i].name, role: Object.values(staff)[i].role, active: true }), "sf"),
     "ai-logs": mk(10, (i) => ({ user: `Sample Client ${i + 1}`, input: "voice note (sample)", result: i % 4 === 3 ? "not understood" : "draft created", confirmed: i % 4 !== 3 && i % 2 === 0 }), "ai"),
     "payment-accounts": mk(2, (i) => ({ type: i ? "bank" : "easypaisa", title: "Account title (to be supplied)", number: "to be supplied", shown: true }), "pa"),
@@ -69,7 +69,11 @@ export class MockAdmin {
       if (table === "pricing" && action === "publish") r.published = true;
       if (table === "payments") r.status = action === "verify" ? "verified" : "rejected";
       if (table === "approvals") r.status = action === "approve" ? "approved" : "rejected";
+      if (table === "buying-plan" && action.startsWith("assign:")) r.assigned = action.slice(7);
       if (table === "clients" && action === "block") r.blocked = true;
+      if (table === "clients" && action === "unblock") r.blocked = false;
+      if (table === "orders" && action === "cancel") r.status = "cancelled";
+      if (table === "orders" && action === "closeDay") { if (r.status === "placed") r.status = "confirmed"; }
       if (table === "mandi-cash" && action === "close") r.dayClosed = true;
       if (table === "complaints") r.status = action === "approve" ? "approved" : "rejected";
       this.audit.push(`${action} ${table} ${r.id}${reason ? ` (${reason})` : ""}`);

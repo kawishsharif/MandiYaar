@@ -44,3 +44,5 @@ Still to do: C14/C15/C21/C22, Urdu/dark checks of every screen, all empty/error/
 and real Figma assets (logo, photos, illustrations, Material Symbols). The driver "Location shared with admin" bar is not built (needs expo-location and a backend).
 
 Website: W2 login, W3-W8 client site and W9 sign-up rebuilt to the frames (tables, 3-column order page). Admin: Figma shell, dashboard, daily pricing and payments queue rebuilt; the other admin sections are still generic role-filtered tables.
+
+- Admin Figma pass: Clients (A6) + profile (A7), Orders (A8), Buying plan (A9), Dispatch (A11, tap-to-assign instead of drag) and Users and approvals (A16) now follow the frames. Still config tables: Products, Mandi cash, Complaints, Stock, Staff, AI logs, Reports, Payment accounts.

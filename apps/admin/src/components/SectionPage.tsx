@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { admin, adminMenu, NetworkError, type Row } from "@mandiyaar/shared";
+import { BuyingPlan, Clients, Dispatch, Orders, Users } from "./Sections";
 import { DataTable, type Col, type RowAction } from "./ui";
 
 const A = (id: string, label: string, o: Partial<RowAction> = {}): RowAction => ({ id, label, confirmTitle: label, confirmBody: (n) => `${label} for ${n} item${n === 1 ? "" : "s"}?`, ...o });
@@ -33,7 +34,7 @@ export function SectionPage({ section }: { section: string }) {
   const meta = adminMenu.find((m) => m.id === section);
   if (!meta) return <p>Not found.</p>;
   return (<><div><span className="code">{meta.code}</span><h1 className="page-h">{meta.label}</h1></div>
-    {section === "dashboard" ? <Dashboard /> : section === "pricing" ? <Pricing /> : section === "payments" ? <Payments /> : section === "settings" ? <Settings /> : section === "ai-settings" ? <AiSettings /> : <Table section={section} />}</>);
+    {section === "dashboard" ? <Dashboard /> : section === "pricing" ? <Pricing /> : section === "payments" ? <Payments /> : section === "clients" ? <Clients /> : section === "orders" ? <Orders /> : section === "buying-plan" ? <BuyingPlan /> : section === "dispatch" ? <Dispatch /> : section === "approvals" ? <Users /> : section === "settings" ? <Settings /> : section === "ai-settings" ? <AiSettings /> : <Table section={section} />}</>);
 }
 
 function Table({ section }: { section: string }) {
