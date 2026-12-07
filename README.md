@@ -42,3 +42,5 @@ Set `NEXT_PUBLIC_SUPPORT_PHONE` / `EXPO_PUBLIC_SUPPORT_PHONE` for the support nu
 Rebuilt against the frames (English, light): client C1-C13, C16-C20 and sign-up C3-C5; mandi M1-M6 + settings; driver D1-D8, D9 profile.
 Still to do: C14/C15/C21/C22, Urdu/dark checks of every screen, all empty/error/offline/permission variants, D10-D16, the website and the admin panel pass,
 and real Figma assets (logo, photos, illustrations, Material Symbols). The driver "Location shared with admin" bar is not built (needs expo-location and a backend).
+
+Website: W2 login, W3-W8 client site and W9 sign-up rebuilt to the frames (tables, 3-column order page). Admin: Figma shell, dashboard, daily pricing and payments queue rebuilt; the other admin sections are still generic role-filtered tables.

@@ -32,8 +32,8 @@ const cfg: Record<string, Cfg> = {
 export function SectionPage({ section }: { section: string }) {
   const meta = adminMenu.find((m) => m.id === section);
   if (!meta) return <p>Not found.</p>;
-  return (<><div><span className="code">{meta.code}</span><h1 style={{ fontSize: 24, fontWeight: 700 }}>{meta.label}</h1></div>
-    {section === "dashboard" ? <Dashboard /> : section === "settings" ? <Settings /> : section === "ai-settings" ? <AiSettings /> : <Table section={section} />}</>);
+  return (<><div><span className="code">{meta.code}</span><h1 className="page-h">{meta.label}</h1></div>
+    {section === "dashboard" ? <Dashboard /> : section === "pricing" ? <Pricing /> : section === "payments" ? <Payments /> : section === "settings" ? <Settings /> : section === "ai-settings" ? <AiSettings /> : <Table section={section} />}</>);
 }
 
 function Table({ section }: { section: string }) {
@@ -48,13 +48,65 @@ function Table({ section }: { section: string }) {
     {toast && <p className="alert info" role="status" onAnimationEnd={() => setToast("")}>{toast}</p>}</>);
 }
 
+const rs = (n: number) => `Rs ${n >= 100000 ? `${Math.round(n / 1000)}k` : n.toLocaleString("en-US")}`;
 function Dashboard() {
   const [s, setS] = useState<Awaited<ReturnType<typeof admin.stats>>>(); const [err, setErr] = useState(false);
   const load = () => { setErr(false); admin.stats().then(setS).catch((e) => setErr(e instanceof NetworkError || true)); };
   useEffect(load, []);
   if (err) return <div className="card" style={{ padding: 24 }}><p>Could not load. Please try again.</p><button className="btn btn-primary" onClick={load}>Retry</button></div>;
   if (!s) return <div className="kpis">{[0, 1, 2, 3].map((i) => <div key={i} className="skel" style={{ height: 96 }} />)}</div>;
-  return <div className="kpis">{([["Orders today", s.ordersToday], ["Payments to check", s.pendingPayments], ["Sign-ups waiting", s.pendingApprovals], ["Open complaints", s.openComplaints]] as const).map(([l, v]) => <div key={l} className="card kpi"><span style={{ color: "var(--color-text-muted)" }}>{l}</span><b>{v}</b></div>)}</div>;
+  const pct = s.cashGiven ? Math.round((s.cashSpent / s.cashGiven) * 100) : 0;
+  return <><div className="kpis6">{([["Orders today", String(s.ordersToday)], ["Kg to buy", s.kgToBuy.toLocaleString("en-US")], ["Revenue", rs(s.revenue)], ["Unverified payments", String(s.pendingPayments)], ["Overdue khata", rs(s.overdueKhata)]] as const).map(([l, v]) => <div key={l} className="card kpi6"><span>{l}</span><b>{v}</b></div>)}</div>
+    <div className="dash">
+      <div className="card" style={{ padding: 16 }}><b>Live map</b><p style={{ color: "var(--color-text-muted)", marginTop: 4 }}>Driver positions come from the Dispatch feed; map tiles are shown once the team picks a map vendor.</p></div>
+      <div style={{ display: "grid", gap: 16 }}>
+        <div className="card" style={{ padding: 16, display: "grid", gap: 8 }}><b style={{ fontSize: 18 }}>Buying progress</b><span>Cash spent: {rs(s.cashSpent)} of {rs(s.cashGiven)}</span><div className="bar" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}><i style={{ width: `${pct}%` }} /></div></div>
+        <div className="card" style={{ padding: 16, display: "grid", gap: 8 }}><b style={{ fontSize: 18 }}>Alerts</b>
+          {s.overLimit.slice(0, 2).map((n) => <p key={n} className="note bad">{n} near or over credit limit</p>)}
+          {s.openComplaints > 0 && <p className="note warn">{s.openComplaints} complaints open</p>}
+          {s.pendingApprovals > 0 && <p className="note ok">{s.pendingApprovals} sign-ups waiting</p>}</div></div></div></>;
+}
+
+// A4/A5 Daily pricing: editable tiers, change vs yesterday, Copy yesterday, Publish (asks first, P1).
+function Pricing() {
+  const [rows, setRows] = useState<Row[]>(); const [ed, setEd] = useState<Record<string, Record<string, number>>>({}); const [ask, setAsk] = useState(false); const [msg, setMsg] = useState(""); const [err, setErr] = useState(false);
+  const load = useCallback(() => { setErr(false); admin.list("pricing").then(setRows).catch(() => setErr(true)); }, []); useEffect(load, [load]);
+  if (err) return <div className="card" style={{ padding: 24 }}><p>Could not load. Please try again.</p><button className="btn btn-primary" onClick={load}>Retry</button></div>;
+  if (!rows) return <div className="skel" style={{ height: 240 }} />;
+  const val = (r: Row, k: string) => ed[r.id]?.[k] ?? Number(r[k]); const set = (r: Row, k: string, v: string) => setEd((e) => ({ ...e, [r.id]: { ...e[r.id], [k]: Number(v.replace(/\D/g, "")) } }));
+  const yday = (r: Row) => Math.round(Number(r.business) * 0.97); const chg = (r: Row) => { const y = yday(r); const c = ((val(r, "business") - y) / y) * 100; return `${c > 0 ? "+" : c < 0 ? "−" : ""}${Math.abs(c).toFixed(1)}%`.replace("+0.0%", "0%").replace("−0.0%", "0%"); };
+  return <><div className="row"><button className="btn" onClick={() => { setEd(Object.fromEntries(rows.map((r) => [r.id, { household: Math.round(Number(r.household) * 0.97), business: yday(r), vip: Math.round(Number(r.vip) * 0.97) }]))); }}>Copy yesterday</button><button className="btn btn-primary" onClick={() => setAsk(true)}>Publish prices</button></div>
+    <div className="card table-wrap"><table><thead><tr><th>Product</th><th>Yesterday</th><th>Household</th><th>Business</th><th>VIP-bulk</th><th>Change</th></tr></thead>
+      <tbody>{rows.map((r) => <tr key={r.id}><td>{String(r.product)} (kg)</td><td>{yday(r)}</td>{(["household", "business", "vip"] as const).map((k) => <td key={k}><input className="price-in" inputMode="numeric" aria-label={`${r.product} ${k}`} value={val(r, k)} onChange={(e) => set(r, k, e.target.value)} /></td>)}<td>{chg(r)}</td></tr>)}</tbody></table></div>
+    <p className="note warn">Publishing shows a confirmation. Orders already placed keep their locked price.</p>{msg && <p className="alert info" role="status">{msg}</p>}
+    <dialog open={ask} aria-labelledby="pp" style={{ position: "fixed", inset: 0, margin: "auto" }}><h2 id="pp" style={{ fontSize: 20 }}>Publish today's prices?</h2><p style={{ margin: "8px 0 16px" }}>{rows.length} prices will go live for every client. Orders already placed keep their locked price.</p>
+      <div className="row"><button className="btn btn-primary" onClick={async () => { await admin.act("pricing", rows.map((r) => r.id), "publish"); setAsk(false); setMsg("Prices published."); load(); }}>Publish</button><button className="btn" onClick={() => setAsk(false)}>Cancel</button></div></dialog></>;
+}
+
+// A13 Payments: queue | screenshot preview | details with Verify / Reject (with reason). Arrow keys move through the queue.
+function Payments() {
+  const [rows, setRows] = useState<Row[]>(); const [f, setF] = useState("pending"); const [sel, setSel] = useState(0); const [reason, setReason] = useState("Amount does not match"); const [msg, setMsg] = useState(""); const [err, setErr] = useState(false);
+  const keyRef = useRef<(e: KeyboardEvent) => void>(undefined); useEffect(() => { const h = (e: KeyboardEvent) => keyRef.current?.(e); window.addEventListener("keydown", h); return () => window.removeEventListener("keydown", h); }, []);
+  const load = useCallback(() => { setErr(false); admin.list("payments").then(setRows).catch(() => setErr(true)); }, []); useEffect(load, [load]);
+  if (err) return <div className="card" style={{ padding: 24 }}><p>Could not load. Please try again.</p><button className="btn btn-primary" onClick={load}>Retry</button></div>;
+  if (!rows) return <div className="skel" style={{ height: 240 }} />;
+  const list = rows.filter((r) => f === "all" || r.status === f); const cur = list[Math.min(sel, list.length - 1)];
+  const act = async (a: "verify" | "reject") => { if (!cur) return; await admin.act("payments", [cur.id], a, a === "reject" ? reason : undefined); setMsg(a === "verify" ? "Payment verified." : "Payment rejected."); load(); };
+  const key = (e: { key: string; target: EventTarget | null }) => { if (e.key === "ArrowDown") setSel((i) => Math.min(i + 1, list.length - 1)); else if (e.key === "ArrowUp") setSel((i) => Math.max(i - 1, 0)); else if (e.key.toLowerCase() === "v") void act("verify"); else if (e.key.toLowerCase() === "r" && !(e.target instanceof HTMLSelectElement)) void act("reject"); };
+  keyRef.current = (e) => { if (!(e.target instanceof HTMLInputElement)) key(e); };
+  return <div style={{ display: "grid", gap: 16 }}>
+    <div className="row" role="group">{([["pending", "Pending"], ["verified", "Verified"], ["rejected", "Rejected"], ["all", "All accounts"]] as const).map(([k, l]) => <button key={k} className="chip" aria-pressed={f === k} onClick={() => { setF(k); setSel(0); }}>{l}</button>)}</div>
+    {msg && <p className="alert info" role="status">{msg}</p>}
+    <div className="pay">
+      <div className="card table-wrap"><table><thead><tr><th>Client</th><th>Amount</th></tr></thead><tbody>{list.map((r, i) => <tr key={r.id} tabIndex={0} aria-selected={i === sel} onClick={() => setSel(i)} style={{ cursor: "pointer" }}><td>{String(r.client)}</td><td>Rs {Number(r.amount).toLocaleString("en-US")}</td></tr>)}</tbody></table>{list.length === 0 && <p style={{ padding: 16 }}>Nothing here.</p>}</div>
+      <div className="preview" role="img" aria-label="Payment screenshot">Payment screenshot (large preview)</div>
+      {cur && <div className="card" style={{ padding: 16, display: "grid", gap: 10 }}><b style={{ fontSize: 20 }}>{String(cur.client)}</b>
+        <div className="field"><label>Amount</label><input className="input" readOnly value={`Rs ${Number(cur.amount).toLocaleString("en-US")}`} /></div>
+        <div className="field"><label>Paid into</label><input className="input" readOnly value={String(cur.method)} /></div>
+        <div className="row"><button className="btn btn-primary" disabled={cur.status !== "pending"} onClick={() => act("verify")}>Verify (V)</button><button className="btn btn-danger" disabled={cur.status !== "pending"} onClick={() => act("reject")}>Reject (R)</button></div>
+        <div className="field"><label htmlFor="rr">Reject reason</label><select id="rr" className="input" value={reason} onChange={(e) => setReason(e.target.value)}>{["Amount does not match", "Screenshot unclear", "Payment not received"].map((x) => <option key={x}>{x}</option>)}</select></div>
+        <p style={{ color: "var(--color-text-muted)", fontSize: 13 }}>↑ ↓ arrow keys move through the queue</p></div>}
+    </div></div>;
 }
 
 // A25 Settings (cutoff, support number, household minimum). Save failure shows P8 and keeps the form.

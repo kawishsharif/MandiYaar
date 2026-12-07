@@ -14,7 +14,7 @@ export default function PanelLayout({ children }: { children: React.ReactNode })
   const toggleTheme = () => { const r = document.documentElement; const cur = r.dataset.theme ?? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"); const n = cur === "dark" ? "light" : "dark"; r.dataset.theme = n; try { localStorage.setItem("theme", n); } catch {} };
   return (<><TooSmall /><div className="shell">
     <nav className={`side${collapsed ? " collapsed" : ""}`} aria-label="Admin">
-      <div className="row" style={{ justifyContent: "space-between", padding: "4px 8px 12px" }}><b className="lbl" style={{ fontSize: 18 }}>MandiYaar</b><button className="btn btn-sm" aria-label={collapsed ? "Expand menu" : "Collapse menu"} onClick={() => setCollapsed(!collapsed)}>{collapsed ? "»" : "«"}</button></div>
+      <div className="row" style={{ justifyContent: "space-between", padding: "4px 8px 12px" }}><b className="lbl wordmark">MandiYaar</b><button className="btn btn-sm" aria-label={collapsed ? "Expand menu" : "Collapse menu"} onClick={() => setCollapsed(!collapsed)}>{collapsed ? "»" : "«"}</button></div>
       {menuFor(s.role).map((m) => <Link key={m.id} href={`/${m.id}`} className="nav-item" aria-current={section === m.id ? "page" : undefined} title={m.label}><span className="code">{m.code}</span><span className="lbl">{m.label}</span></Link>)}
       <div style={{ flex: 1 }} />
       <div className="lbl" style={{ padding: 8, color: "var(--color-text-muted)", fontSize: 13 }}>{s.name}<br />{s.role}</div>
