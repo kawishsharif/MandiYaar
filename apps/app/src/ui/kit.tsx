@@ -4,6 +4,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { radius, type MessageKey } from "@mandiyaar/shared";
 import { useI18n } from "../i18n";
 import { useTheme } from "../theme";
+import { Icon } from "./Icon";
 import { Text } from "./Text";
 
 /** Touch target: 48 on client screens, 56 on mandi/driver (guide 3.3). */
@@ -92,7 +93,7 @@ export function QtyStepper({ value, step, min, onChange, size = "M", a11yLabel }
 export function Chip({ label, selected, onPress }: { label: string; selected?: boolean; onPress: () => void }) {
   const { colors } = useTheme();
   return <Pressable accessibilityRole="button" accessibilityState={{ selected }} onPress={onPress} style={[s.chip, { backgroundColor: selected ? colors.primarySoft : colors.surface, borderColor: selected ? colors.primary : colors.border }]}>
-    <Text variant="body" color={selected ? colors.primary : colors.text} style={{ fontWeight: "600" }}>{label}</Text></Pressable>;
+    {selected && <Icon name="check" size={18} color={colors.primary} />}<Text variant="body" color={selected ? colors.primary : colors.text} style={{ fontWeight: "600" }}>{label}</Text></Pressable>;
 }
 
 const s = StyleSheet.create({
@@ -101,5 +102,5 @@ const s = StyleSheet.create({
   pill: { alignSelf: "flex-start", paddingHorizontal: 10, paddingVertical: 2, borderRadius: radius.full },
   header: { paddingHorizontal: 16, paddingTop: 8, flexDirection: "row", alignItems: "center", gap: 8 },
   step: { borderWidth: 1.5, borderRadius: radius.full, alignItems: "center", justifyContent: "center" },
-  chip: { minHeight: 40, paddingHorizontal: 16, borderRadius: radius.full, borderWidth: 1.5, alignItems: "center", justifyContent: "center" },
+  chip: { minHeight: 48, flexDirection: "row", gap: 6, paddingHorizontal: 16, borderRadius: radius.full, borderWidth: 1.5, alignItems: "center", justifyContent: "center" },
 });

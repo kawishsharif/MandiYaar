@@ -1,68 +1,97 @@
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { useMemo, useState } from "react";
-import { Pressable, View } from "react-native";
-import { backend, canEdit, cartTotal, clampQty, formatDeliveryDate, formatMoney, getCutoff, lineTotal, orderBlockers, priceChanged, priceFor, type Category, type MessageKey, type Product, type UnitCode } from "@mandiyaar/shared";
+import { ScrollView } from "react-native";
+import { Pressable, TextInput, View } from "react-native";
+import { backend, canEdit, cartTotal, clampQty, formatDeliveryDate, formatMoney, getCutoff, lineTotal, nearLimit, orderBlockers, overLimit, priceChanged, priceFor, splitHm, type Category, type MessageKey, type Product, type UnitCode } from "@mandiyaar/shared";
 import { useAsync } from "../../hooks/useAsync";
 import { cart, useCart, useProfile, useServerNow } from "../../data/services";
 import { useI18n } from "../../i18n";
 import { useTheme } from "../../theme";
-import { CutoffBanner, BalanceCard, useToast } from "../../ui/banners";
+import { useToast } from "../../ui/banners";
+import { AppHeader, LogoMark, Page, Pill, PhotoTile, VoiceFab } from "../../ui/layout";
+import { Icon } from "../../ui/Icon";
 import { Button, Card, Chip, EmptyState, ErrorState, Input, QtyStepper, Screen, SkeletonList } from "../../ui/kit";
 import { Text } from "../../ui/Text";
 import type { ClientStack } from "../../navigation/types";
+import { useName } from "./names";
 
 type P<K extends keyof ClientStack> = NativeStackScreenProps<ClientStack, K>;
-const useName = () => { const { locale } = useI18n(); return (p: Product) => (locale === "ur" ? p.nameUr : p.nameEn); };
 
-// C6 Home
+const fmtDate = (d: Date, l: "en" | "ur") => formatDeliveryDate(d, l);
+const openNotifs = (nav: { getParent: () => any }) => nav.getParent()?.navigate("Notifications"); // eslint-disable-line @typescript-eslint/no-explicit-any
+
+// C6 Home: header, cutoff banner, last order, standing order, khata balance with limit bar, today's prices, Repeat last order bar.
 export function HomeScreen({ navigation }: P<"Tabs">) {
-  const { t, locale } = useI18n(); const { profile } = useProfile(); const orders = useAsync(() => backend.getOrders());
-  const khata = useAsync(() => backend.getKhata()); const toast = useToast(); const lines = useCart();
-  const last = orders.data?.[0];
+  const { t, locale } = useI18n(); const { colors } = useTheme(); const name = useName(); const toast = useToast(); const { profile } = useProfile();
+  const orders = useAsync(() => backend.getOrders()); const khata = useAsync(() => backend.getKhata()); const products = useAsync(() => backend.getProducts()); const standing = useAsync(() => backend.getStandingOrders());
+  const cutoff = getCutoff(useServerNow()); const { h, m } = splitHm(cutoff.msLeft);
+  const last = orders.data?.find((o) => o.status !== "cancelled"); const k = khata.data; const limit = profile?.creditLimit ?? 0;
+  const pct = k && limit ? Math.min(1, k.balance / limit) : 0; const over = k ? overLimit(k.balance, limit) : false; const near = k ? nearLimit(k.balance, limit) : false;
+  const repeat = () => { last?.lines.forEach((l) => cart.set({ productId: l.productId, unit: l.unit, qty: l.qty, priceAtAdd: l.lockedPrice })); navigation.getParent<any>()?.navigate("Cart"); }; // eslint-disable-line @typescript-eslint/no-explicit-any
+  const next = standing.data?.find((s) => s.active);
   return (
-    <Screen title={t("tab.home")}>
-      <CutoffBanner />
-      {khata.data && <BalanceCard balance={khata.data.balance} limit={profile?.creditLimit ?? 0} />}
-      <Card>
-        <Text variant="h2">{t("c.home.reorder")}</Text>
-        <Text variant="body" muted>{t("c.home.reorderBody")}</Text>
-        <Button label={t("c.home.reorder")} disabled={!last} onPress={() => { last?.lines.forEach((l) => cart.set({ productId: l.productId, unit: l.unit, qty: l.qty, priceAtAdd: l.lockedPrice })); toast(t("p.inCart"), { kind: "success" }); navigation.navigate("Tabs"); }} />
-      </Card>
-      <Card><Text variant="h2">{t("c.home.standing")}</Text><Text variant="body" muted>{lines.length ? formatMoney(cartTotal(lines), locale) : t("orders.empty")}</Text></Card>
-    </Screen>
+    <Page header={<AppHeader leading={<LogoMark />} title={t("brand.name")} subtitle={profile ? `${profile.name} · ${profile.area}` : undefined} onBell={() => openNotifs(navigation)} />}
+      fab={profile?.aiBotEnabled ? <VoiceFab label={t("voice.open")} onPress={() => toast(t("voice.soon"))} /> : undefined}
+      bottom={last ? <Button size="L" label={t("c.home.repeat")} onPress={repeat} /> : undefined}>
+      <Pill icon="clock" text={cutoff.state === "closed" ? t("cutoff.banner.closed") : t(cutoff.state === "closing-soon" ? "cutoff.banner.closing" : "cutoff.banner.countdown", { h, m })} tone={cutoff.state === "closed" ? "warning" : cutoff.state === "closing-soon" ? "warning" : "primary"} />
+      {orders.loading && !orders.data ? <SkeletonList n={1} h={150} /> : last ? (
+        <Card><Text variant="body" muted>{t("c.home.lastOrder", { n: last.lines.length })}</Text><Text variant="numberXL">{formatMoney(last.total, locale)}</Text>
+          <Text variant="body" style={{ fontWeight: "600" }}>{last.lines.map((l) => `${name({ id: l.productId })} ${l.qty} ${t(`unit.${l.unit}` as MessageKey)}`).join(", ")}</Text>
+          <Text variant="body" muted>{t("c.home.deliveryBy", { date: fmtDate(new Date(last.deliveryDate), locale) })}</Text></Card>) : null}
+      {next && <Pill icon="history" text={t("c.home.standingOn", { date: fmtDate(getCutoff(new Date(Date.now() + 86_400_000)).deliveryDate, locale) })} />}
+      {k && (
+        <Card>
+          <Text variant="body" muted>{t("khata.title")} · {t("khata.balance")}</Text><Text variant="numberXL" color={over ? colors.danger : undefined}>{formatMoney(k.balance, locale)}</Text>
+          {limit > 0 && <View style={{ height: 8, borderRadius: 4, backgroundColor: colors.border, overflow: "hidden" }}><View style={{ width: `${pct * 100}%`, height: 8, backgroundColor: over ? colors.danger : near ? colors.warning : colors.primary }} /></View>}
+          {limit > 0 && <Text variant="body" muted>{t("c.home.limitDue", { limit: formatMoney(limit, locale), date: k.dueAt ? fmtDate(new Date(k.dueAt), locale) : "—" })}</Text>}
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}><Icon name={over || near ? "alert" : "checkCircle"} size={18} color={over ? colors.danger : near ? colors.warningStrong : colors.success} />
+            <Text variant="body" color={over ? colors.danger : near ? colors.warningStrong : colors.successStrong} style={{ fontWeight: "600" }}>{over ? t("khata.overLimit") : near ? t("khata.nearLimit") : t("khata.within")}</Text></View>
+        </Card>)}
+      <Text variant="h2">{t("c.home.prices")}</Text>
+      {products.loading && !products.data ? <SkeletonList n={2} h={88} /> : products.data?.slice(0, 4).map((p) => { const u = p.units[0]; return (
+        <Card key={p.id} style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+          <PhotoTile uri={p.photoUrl} size={72} />
+          <View style={{ flex: 1 }}><Text variant="h2" style={{ fontWeight: "700" }}>{locale === "ur" ? p.nameUr : p.nameEn}</Text>{locale === "en" && <Text variant="body" muted>{p.nameUr}</Text>}
+            <Text variant="bodyL" style={{ fontWeight: "700" }}>{formatMoney(profile ? priceFor(p, u.code, profile.tier) : 0, locale)} / {t(`unit.${u.code}` as MessageKey)}</Text></View>
+          <Pressable accessibilityRole="button" accessibilityLabel={`${t("p.add")} ${p.nameEn}`} onPress={() => navigation.getParent<any>()?.navigate("Product", { id: p.id })} style={{ width: 48, height: 48, borderRadius: 8, backgroundColor: colors.primary, alignItems: "center", justifyContent: "center" }}><Icon name="plus" color={colors.onPrimary} /></Pressable>
+        </Card>); })}
+    </Page>
   );
 }
 
-// C7 Catalog (+ C7b no results, C7c past cutoff banner)
+// C7 Catalog (+ C7b no results, C7c past cutoff): header with tier and delivery date, search, category chips, 2-column cards, sticky cart bar.
 export function CatalogScreen({ navigation }: P<"Tabs">) {
-  const { t, locale } = useI18n(); const name = useName(); const { colors } = useTheme();
+  const { t, locale } = useI18n(); const { colors } = useTheme(); const toast = useToast(); const name = useName();
   const { profile } = useProfile(); const r = useAsync(() => backend.getProducts());
-  const [q, setQ] = useState(""); const [cat, setCat] = useState<Category | "all">("all"); const lines = useCart();
-  const shown = useMemo(() => (r.data ?? []).filter((p) => (cat === "all" || p.category === cat) && name(p).toLowerCase().includes(q.trim().toLowerCase())), [r.data, cat, q, name]);
+  const [q, setQ] = useState(""); const [cat, setCat] = useState<Category>("sabzi"); const lines = useCart();
   const cutoff = getCutoff(useServerNow());
+  const shown = useMemo(() => (r.data ?? []).filter((p) => p.category === cat && [p.nameEn, p.nameUr].some((n) => n.toLowerCase().includes(q.trim().toLowerCase()))), [r.data, cat, q]);
+  const total = cartTotal(lines);
   return (
-    <Screen title={t("c.catalog.title")}>
-      <CutoffBanner />
-      <Input label={t("c.catalog.search")} value={q} onChangeText={setQ} />
-      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
-        {(["all", "sabzi", "fruit", "herbs", "others"] as const).map((c) => <Chip key={c} label={t(`cat.${c}` as MessageKey)} selected={cat === c} onPress={() => setCat(c)} />)}
-      </View>
+    <Page header={<AppHeader title={t("c.catalog.title")} subtitle={profile ? t("c.catalog.sub", { tier: t(`tier.${profile.tier === "vip" ? "vip" : profile.tier}` as MessageKey), date: fmtDate(cutoff.deliveryDate, locale) }) : undefined} onBell={() => openNotifs(navigation)} />}
+      fab={profile?.aiBotEnabled ? <VoiceFab label={t("voice.open")} onPress={() => toast(t("voice.soon"))} /> : undefined}
+      bottom={lines.length ? <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+        <View><Text variant="caption" muted>{t(lines.length === 1 ? "c.catalog.items" : "c.catalog.itemsPlural", { n: lines.length })}</Text><Text variant="h1">{formatMoney(total, locale)}</Text></View>
+        <Button size="L" label={t("c.catalog.viewCart")} onPress={() => navigation.getParent<any>()?.navigate("Cart")} style={{ paddingHorizontal: 28 }} /></View> : undefined}> {/* eslint-disable-line @typescript-eslint/no-explicit-any */}
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 10, minHeight: 48, paddingHorizontal: 14, borderRadius: 8, borderWidth: 1.5, borderColor: colors.borderStrong, backgroundColor: colors.surface }}>
+        <Icon name="search" color={colors.textMuted} /><TextInput accessibilityLabel={t("c.catalog.search")} value={q} onChangeText={setQ} placeholder={t("c.catalog.search")} placeholderTextColor={colors.textMuted} style={{ flex: 1, fontSize: 16, color: colors.text }} /></View>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+        {(["sabzi", "fruit", "herbs", "others"] as const).map((c) => <Chip key={c} label={t(`cat.${c}` as MessageKey)} selected={cat === c} onPress={() => setCat(c)} />)}</ScrollView>
       {cutoff.state === "closed" && <Card tone="accent"><Text variant="body">{t("p.pastCutoff")}</Text></Card>}
-      {r.loading && !r.data ? <SkeletonList h={80} /> : r.error && !r.data ? <ErrorState onRetry={r.reload} /> :
-        shown.length === 0 ? <EmptyState title={t("c.catalog.empty", { q })} action={t("c.catalog.emptyAction")} onAction={() => { setQ(""); setCat("all"); }} /> :
-        shown.map((p) => {
-          const u = p.units[0]; const inCart = lines.some((l) => l.productId === p.id);
+      {r.loading && !r.data ? <SkeletonList h={220} /> : r.error && !r.data ? <ErrorState onRetry={r.reload} /> :
+        shown.length === 0 ? <EmptyState title={t("c.catalog.empty", { q })} action={t("c.catalog.emptyAction")} onAction={() => { setQ(""); setCat("sabzi"); }} /> :
+        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 12 }}>{shown.map((p) => {
+          const u = p.units[0]; const l = lines.find((x) => x.productId === p.id);
           return (
-            <Pressable key={p.id} accessibilityRole="button" accessibilityLabel={name(p)} onPress={() => navigation.getParent<any>()?.navigate("Product", { id: p.id })} // eslint-disable-line @typescript-eslint/no-explicit-any
-              style={{ opacity: p.inStock ? 1 : 0.55 }}>
-              <Card style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderColor: inCart ? colors.primary : colors.border }}>
-                <View style={{ flex: 1 }}><Text variant="bodyL" style={{ fontWeight: "600" }}>{name(p)}</Text>
-                  <Text variant="caption" muted>{p.inStock ? `${formatMoney(profile ? priceFor(p, u.code, profile.tier) : 0, locale)} · ${t("p.perUnit", { unit: t(`unit.${u.code}` as MessageKey) })}` : t("p.outOfStock")}</Text></View>
-                {inCart && <Text variant="caption" color={colors.primary} style={{ fontWeight: "600" }}>{t("p.inCart")}</Text>}
-              </Card>
-            </Pressable>);
-        })}
-    </Screen>
+            <Pressable key={p.id} accessibilityRole="button" accessibilityLabel={name(p)} onPress={() => navigation.getParent<any>()?.navigate("Product", { id: p.id })} style={{ width: "48%", flexGrow: 1, opacity: p.inStock ? 1 : 0.55 }}>
+              <Card style={{ padding: 12, gap: 6 }}>
+                <PhotoTile uri={p.photoUrl} size="fill" />
+                <Text variant="h2" style={{ fontWeight: "700" }}>{locale === "ur" ? p.nameUr : p.nameEn}</Text>{locale === "en" && <Text variant="body" muted>{p.nameUr}</Text>}
+                <Text variant="bodyL" style={{ fontWeight: "700" }}>{p.inStock ? `${formatMoney(profile ? priceFor(p, u.code, profile.tier) : 0, locale)} / ${t(`unit.${u.code}` as MessageKey)}` : t("p.outOfStock")}</Text>
+                {l && <View style={{ flexDirection: "row", alignItems: "center", gap: 6, alignSelf: "flex-start", backgroundColor: colors.primarySoft, borderRadius: 999, paddingHorizontal: 10, minHeight: 28 }}><Icon name="cart" size={16} color={colors.primary} /><Text variant="caption" color={colors.primary} style={{ fontWeight: "600" }}>{t("c.catalog.inCart", { qty: l.qty, unit: t(`unit.${l.unit}` as MessageKey) })}</Text></View>}
+                <View style={{ width: 48, height: 48, borderRadius: 8, backgroundColor: p.inStock ? colors.primary : colors.disabledBg, alignItems: "center", justifyContent: "center" }}><Icon name="plus" color={p.inStock ? colors.onPrimary : colors.disabledText} /></View>
+              </Card></Pressable>); })}</View>}
+    </Page>
   );
 }
 
@@ -87,47 +116,56 @@ export function ProductScreen({ route, navigation }: P<"Product">) {
   );
 }
 
-// C9 Cart: states b over limit, c past cutoff, d household minimum, e overdue block, f empty, g after edit, + Price changed
-export function CartScreen({ navigation }: P<"Tabs">) {
+// C9 Cart (+ C9b over limit, C9c past cutoff, C9d household minimum, C9e overdue bill, C9f empty, Price changed). Reached from the cart bar, not a tab.
+export function CartScreen({ navigation }: P<"Cart">) {
   const { t, locale } = useI18n(); const name = useName(); const { colors } = useTheme(); const toast = useToast();
   const lines = useCart(); const { profile } = useProfile(); const products = useAsync(() => backend.getProducts()); const khata = useAsync(() => backend.getKhata());
-  const [busy, setBusy] = useState(false); const now = useServerNow(); const cutoff = getCutoff(now);
-  if (lines.length === 0) return <Screen title={t("cart.title")}><EmptyState title={t("cart.empty")} action={t("cart.emptyAction")} onAction={() => navigation.navigate("Tabs")} /></Screen>;
-  if (!profile || !products.data || !khata.data) return <Screen title={t("cart.title")}>{products.error ? <ErrorState onRetry={products.reload} /> : <SkeletonList n={3} />}</Screen>;
+  const [busy, setBusy] = useState(false); const [note, setNote] = useState(""); const cutoff = getCutoff(useServerNow());
+  const back = () => navigation.goBack();
+  if (lines.length === 0) return <Page header={<AppHeader title={t("cart.title")} onBack={back} backLabel={t("common.back")} />}><EmptyState title={t("cart.empty")} action={t("cart.emptyAction")} onAction={back} /></Page>;
+  if (!profile || !products.data || !khata.data) return <Page header={<AppHeader title={t("cart.title")} onBack={back} backLabel={t("common.back")} />}>{products.error ? <ErrorState onRetry={products.reload} /> : <SkeletonList n={3} h={120} />}</Page>;
   const total = cartTotal(lines);
   const blockers = orderBlockers({ total, cutoff: cutoff.state, tier: profile.tier, creditLimit: profile.creditLimit, balance: khata.data.balance, hasOverdueBill: profile.hasOverdueBill, householdMinimum: profile.householdMinimum, prepaid: profile.prepaid }, lines.length);
   const changed = priceChanged(lines, products.data, profile.tier);
   const place = async () => {
     setBusy(true);
-    try { const o = await backend.placeOrder(lines, profile.tier); cart.clear(); navigation.getParent<any>()?.navigate("OrderPlaced", { id: o.id }); } // eslint-disable-line @typescript-eslint/no-explicit-any
+    try { const o = await backend.placeOrder(lines, profile.tier); cart.clear(); navigation.replace("OrderPlaced", { id: o.id }); }
     catch { toast(t("state.error"), { kind: "error" }); } finally { setBusy(false); }
   };
-  const vars = { balance: formatMoney(khata.data.balance, locale), limit: formatMoney(profile.creditLimit, locale), min: formatMoney(profile.householdMinimum, locale), more: formatMoney(Math.max(0, profile.householdMinimum - total), locale), date: formatDeliveryDate(cutoff.deliveryDate, locale) };
+  const vars = { balance: formatMoney(khata.data.balance, locale), limit: formatMoney(profile.creditLimit, locale), min: formatMoney(profile.householdMinimum, locale), more: formatMoney(Math.max(0, profile.householdMinimum - total), locale), date: fmtDate(cutoff.deliveryDate, locale) };
   return (
-    <Screen title={t("cart.title")}>
-      <CutoffBanner />
+    <Page header={<AppHeader title={t("cart.titleN", { n: lines.length })} subtitle={t("cart.sub", { date: fmtDate(cutoff.deliveryDate, locale) })} onBack={back} backLabel={t("common.back")} />}
+      bottom={<><View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}><Text variant="bodyL">{t("cart.total")}</Text><Text variant="numberXL">{formatMoney(total, locale)}</Text></View>
+        {blockers.some((b) => b !== "empty") && <Text variant="caption" muted>{t("cart.disabledWhy")}</Text>}
+        <Button size="L" label={t("cart.placeOrder")} loading={busy} disabled={blockers.length > 0} onPress={place} /></>}>
       {cutoff.state === "closed" && <Card tone="accent"><Text variant="h2">{t("cart.pastCutoff.title")}</Text><Text variant="body">{t("cart.pastCutoff.body", vars)}</Text></Card>}
-      {blockers.includes("overLimit") && <Card tone="danger"><Text variant="h2">{t("cart.overLimit.title")}</Text><Text variant="body">{t("cart.overLimit.body", vars)}</Text><Button kind="secondary" label={t("khata.pay")} onPress={() => navigation.getParent<any>()?.navigate("Pay")} /></Card>} {/* eslint-disable-line @typescript-eslint/no-explicit-any */}
+      {blockers.includes("overLimit") && <Card tone="danger"><Text variant="h2">{t("cart.overLimit.title")}</Text><Text variant="body">{t("cart.overLimit.body", vars)}</Text><Button kind="secondary" label={t("khata.pay")} onPress={() => navigation.navigate("Pay")} /></Card>}
       {blockers.includes("overdueBill") && <Card tone="danger"><Text variant="h2">{t("cart.overdue.title")}</Text><Text variant="body">{t("cart.overdue.body")}</Text></Card>}
       {blockers.includes("householdMin") && <Card tone="warning"><Text variant="h2">{t("cart.householdMin.title", vars)}</Text><Text variant="body">{t("cart.householdMin.body", vars)}</Text></Card>}
       {changed.length > 0 && <Card tone="warning"><Text variant="h2">{t("cart.priceChanged.title")}</Text><Text variant="body">{t("cart.priceChanged.body")}</Text>
         <Button kind="secondary" label={t("cart.update")} onPress={() => lines.forEach((l) => { const p = products.data!.find((x) => x.id === l.productId); if (p) cart.set({ ...l, priceAtAdd: priceFor(p, l.unit, profile.tier) }); })} /></Card>}
-      {lines.map((l) => { const p = products.data!.find((x) => x.id === l.productId)!; const u = p.units.find((x) => x.code === l.unit)!;
+      {lines.map((l) => { const p = products.data!.find((x) => x.id === l.productId)!; const u = p.units.find((x) => x.code === l.unit)!; const unit = t(`unit.${l.unit}` as MessageKey);
         return (
-          <Card key={l.productId + l.unit} style={{ borderColor: changed.includes(l.productId) ? colors.warning : colors.border }}>
-            <Text variant="bodyL" style={{ fontWeight: "600" }}>{name(p)} · {t(`unit.${l.unit}` as MessageKey)}</Text>
-            <Text variant="caption" muted>{formatMoney(l.priceAtAdd, locale)} · {t("p.perUnit", { unit: t(`unit.${l.unit}` as MessageKey) })}</Text>
-            <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
-              <QtyStepper value={l.qty} step={u.step} min={u.min} a11yLabel={name(p)} onChange={(v) => cart.set({ ...l, qty: clampQty(v, u) })} />
-              <Text variant="bodyL" style={{ fontWeight: "600" }}>{formatMoney(lineTotal(l), locale)}</Text>
-            </View>
-            <Button kind="ghost" label={t("cart.remove")} onPress={() => { cart.remove(l.productId, l.unit); toast(t("cart.remove"), { undo: () => cart.set(l) }); }} />
+          <Card key={l.productId + l.unit} style={{ borderColor: changed.includes(l.productId) ? colors.warning : colors.border, gap: 12 }}>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+              <PhotoTile uri={p.photoUrl} size={56} />
+              <View style={{ flex: 1 }}><Text variant="bodyL" style={{ fontWeight: "600" }}>{name(p)}</Text><Text variant="caption" muted>{formatMoney(l.priceAtAdd, locale)} / {unit}</Text></View>
+              <Text variant="h2" style={{ fontWeight: "700" }}>{formatMoney(lineTotal(l), locale)}</Text></View>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+              <StepBtn sign={-1} onPress={() => (l.qty - u.step < u.min ? (cart.remove(l.productId, l.unit), toast(t("cart.remove"), { undo: () => cart.set(l) })) : cart.set({ ...l, qty: clampQty(l.qty - u.step, u) }))} label={`${name(p)} −`} />
+              <View style={{ minWidth: 80, height: 48, borderRadius: 8, borderWidth: 1.5, borderColor: colors.borderStrong, backgroundColor: colors.surface, alignItems: "center", justifyContent: "center" }}><Text variant="bodyL" style={{ fontWeight: "600" }}>{l.qty}</Text></View>
+              <StepBtn sign={1} onPress={() => cart.set({ ...l, qty: clampQty(l.qty + u.step, u) })} label={`${name(p)} +`} />
+              <Text variant="body" muted>{unit}</Text></View>
           </Card>); })}
-      <View style={{ flexDirection: "row", justifyContent: "space-between" }}><Text variant="h2">{t("cart.total")}</Text><Text variant="h2">{formatMoney(total, locale)}</Text></View>
-      {blockers.some((b) => b !== "empty") && <Text variant="caption" muted>{t("cart.disabledWhy")}</Text>}
-      <Button size="L" label={t("cart.placeOrder")} loading={busy} disabled={blockers.length > 0 || products.error != null} onPress={place} />
-    </Screen>
+      <View style={{ gap: 6 }}><Text variant="body" style={{ fontWeight: "600" }}>{t("cart.note")}</Text>
+        <TextInput accessibilityLabel={t("cart.note")} value={note} onChangeText={setNote} placeholder={t("cart.notePh")} placeholderTextColor={colors.textMuted} style={{ minHeight: 48, borderWidth: 1.5, borderColor: colors.borderStrong, borderRadius: 8, paddingHorizontal: 14, fontSize: 16, color: colors.text, backgroundColor: colors.surface }} /></View>
+      {blockers.length === 0 && <Pill icon="checkCircle" tone="success" text={t("cart.within")} />}
+    </Page>
   );
+}
+function StepBtn({ sign, onPress, label }: { sign: -1 | 1; onPress: () => void; label: string }) {
+  const { colors } = useTheme();
+  return <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={{ width: 48, height: 48, borderRadius: 8, backgroundColor: colors.primarySoft, alignItems: "center", justifyContent: "center" }}><Icon name={sign > 0 ? "plus" : "minus"} color={colors.primary} /></Pressable>;
 }
 
 // C10 Order placed (full screen for a big action)

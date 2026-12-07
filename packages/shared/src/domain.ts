@@ -41,7 +41,7 @@ export const canEdit = (o: Order, cutoff: CutoffState) => cutoff !== "closed" &&
 export type PaymentStatus = "pending" | "verified" | "rejected";
 export interface Payment { id: string; amount: number; method: "easypaisa" | "bank"; status: PaymentStatus; reason?: string; at: string }
 export interface KhataEntry { id: string; at: string; kind: "order" | "payment" | "credit"; amount: number; ref: string }
-export interface Khata { balance: number; creditLimit: number; entries: KhataEntry[] }
+export interface Khata { balance: number; creditLimit: number; dueAt?: string; entries: KhataEntry[] }
 
 // ---- Mandi person ----
 export interface BuyItem { productId: string; unit: UnitCode; needed: number; bought: number; paid: number; billPhotoUri?: string }

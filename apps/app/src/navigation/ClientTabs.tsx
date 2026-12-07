@@ -1,6 +1,6 @@
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { useI18n } from "../i18n";
-import { Tab, useTabOptions } from "./RoleNavigator";
+import { Tab, tabIcon, useTabOptions } from "./RoleNavigator";
 import type { ClientStack } from "./types";
 import { KhataScreen, NotificationsScreen, OrderDetailScreen, OrdersScreen, PayScreen } from "../screens/client/Account";
 import { CartScreen, CatalogScreen, HomeScreen, OrderPlacedScreen, ProductScreen } from "../screens/client/Shop";
@@ -11,12 +11,11 @@ function Tabs() {
   const { t } = useI18n(); const opts = useTabOptions();
   return (
     <Tab.Navigator screenOptions={opts}>
-      <Tab.Screen name="home" component={HomeScreen as never} options={{ title: t("tab.home") }} />
-      <Tab.Screen name="catalog" component={CatalogScreen as never} options={{ title: t("tab.catalog") }} />
-      <Tab.Screen name="cart" component={CartScreen as never} options={{ title: t("tab.cart") }} />
-      <Tab.Screen name="orders" component={OrdersScreen as never} options={{ title: t("tab.orders") }} />
-      <Tab.Screen name="khata" component={KhataScreen as never} options={{ title: t("tab.khata") }} />
-      <Tab.Screen name="profile" component={ProfileScreen as never} options={{ title: t("tab.profile") }} />
+      <Tab.Screen name="home" component={HomeScreen as never} options={{ title: t("tab.home"), tabBarIcon: tabIcon("home") }} />
+      <Tab.Screen name="catalog" component={CatalogScreen as never} options={{ title: t("tab.catalog"), tabBarIcon: tabIcon("grid") }} />
+      <Tab.Screen name="orders" component={OrdersScreen as never} options={{ title: t("tab.orders"), tabBarIcon: tabIcon("orders") }} />
+      <Tab.Screen name="khata" component={KhataScreen as never} options={{ title: t("tab.khata"), tabBarIcon: tabIcon("wallet") }} />
+      <Tab.Screen name="profile" component={ProfileScreen as never} options={{ title: t("tab.profile"), tabBarIcon: tabIcon("person") }} />
     </Tab.Navigator>
   );
 }
@@ -24,6 +23,7 @@ export default function ClientTabs() {
   return (
     <Stack.Navigator screenOptions={{ headerShown: false }}>
       <Stack.Screen name="Tabs" component={Tabs} />
+      <Stack.Screen name="Cart" component={CartScreen} />
       <Stack.Screen name="Product" component={ProductScreen} />
       <Stack.Screen name="OrderPlaced" component={OrderPlacedScreen} options={{ gestureEnabled: false }} />
       <Stack.Screen name="OrderDetail" component={OrderDetailScreen} />

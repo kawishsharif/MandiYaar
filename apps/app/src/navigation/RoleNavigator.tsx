@@ -34,7 +34,13 @@ export function useTabOptions() {
   const { colors } = useTheme();
   return useMemo(() => ({
     headerShown: false,
-    tabBarIcon: () => null, tabBarLabelStyle: { fontSize: 13, fontFamily: "Inter_600SemiBold", paddingBottom: 8 }, tabBarItemStyle: { justifyContent: "center" as const }, tabBarActiveTintColor: colors.primary, tabBarInactiveTintColor: colors.textMuted,
+    tabBarLabelStyle: { fontSize: 13, fontFamily: "Inter_500Medium", paddingBottom: 6 }, tabBarActiveTintColor: colors.primary, tabBarInactiveTintColor: colors.textMuted,
     tabBarStyle: { backgroundColor: colors.surface, borderTopColor: colors.border, minHeight: 64 },
   }), [colors]);
 }
+
+import { Icon, type IconName } from "../ui/Icon";
+/** Tab icon: outlined when idle, filled inside a primary-soft pill when active (guide 4). */
+export const tabIcon = (name: IconName) => ({ focused, color }: { focused: boolean; color: string }) => {
+  return <View style={{ width: 56, height: 32, borderRadius: 16, alignItems: "center", justifyContent: "center", backgroundColor: focused ? "rgba(30,127,79,0.14)" : "transparent" }}><Icon name={name} color={color} filled={focused} /></View>;
+};

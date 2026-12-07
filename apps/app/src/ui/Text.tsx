@@ -25,4 +25,4 @@ export function Text({ variant = "body", muted, color, style, ...p }: TextProps 
   return <RNText {...p} style={[st, style]} />;
 }
 /** Phone numbers/amounts inside Urdu stay left-to-right. */
-export const Ltr = ({ children, ...p }: TextProps & { variant?: Variant }) => <Text {...p}>{"⁦"}{children}{"⁩"}</Text>;
+export const Ltr = ({ children, ...p }: TextProps & { variant?: Variant; muted?: boolean; color?: string }) => <Text {...p}>{"⁦"}{children}{"⁩"}</Text>;

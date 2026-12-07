@@ -7,7 +7,7 @@ import { sampleProducts, sampleStops } from "./mockData";
  * DEV-ONLY in-memory backend. Replace with the real API client; keep these method names/shapes as the contract.
  * `offline` lets you demo/test the offline queue; `serverNow()` is the single clock the UI must use (guide 7.1).
  */
-export interface Profile { phone: string; name: string; type: "business" | "household"; tier: Tier; creditLimit: number; householdMinimum: number; hasOverdueBill: boolean; aiBotEnabled: boolean; prepaid: boolean }
+export interface Profile { phone: string; name: string; area: string; type: "business" | "household"; tier: Tier; creditLimit: number; householdMinimum: number; hasOverdueBill: boolean; aiBotEnabled: boolean; prepaid: boolean }
 export interface Bill { id: string; period: string; amount: number; status: "paid" | "due" | "overdue"; pdfUrl: string }
 export interface StandingOrder { id: string; days: number[]; lines: CartLine[]; active: boolean }
 export interface Notification { id: string; at: string; title: string; target: { kind: "order" | "payment" | "run"; id: string }; read: boolean }
@@ -31,7 +31,7 @@ export class MockBackend {
   private cashGiven = 50000;
   private nextOrder = 2;
   profiles: Record<string, Profile> = {
-    "03000000001": { phone: "03000000001", name: "Sample Hotel", type: "business", tier: "business", creditLimit: 20000, householdMinimum: 0, hasOverdueBill: false, aiBotEnabled: true, prepaid: false },
+    "03000000001": { phone: "03000000001", name: "Sample Hotel", area: "F-7", type: "business", tier: "business", creditLimit: 20000, householdMinimum: 0, hasOverdueBill: false, aiBotEnabled: true, prepaid: false },
   };
 
   serverNow(): Date { return new Date(); }
@@ -52,7 +52,7 @@ export class MockBackend {
     return o;
   }
   async cancelOrder(id: string) { await this.gate(); if (this.cutoff().state === "closed") throw new Error("past cutoff"); const o = this.orders.find((x) => x.id === id); if (o) o.status = "cancelled"; }
-  async getKhata(): Promise<Khata> { await this.gate(); const bal = this.entries.reduce((s, e) => s + (e.kind === "order" ? e.amount : -e.amount), 0); return { balance: bal, creditLimit: 20000, entries: [...this.entries].reverse() }; }
+  async getKhata(): Promise<Khata> { await this.gate(); const bal = this.entries.reduce((s, e) => s + (e.kind === "order" ? e.amount : -e.amount), 0); return { balance: bal, creditLimit: 20000, dueAt: iso(new Date(Date.now() + 6 * 86_400_000)), entries: [...this.entries].reverse() }; }
   async getPayments(): Promise<Payment[]> { await this.gate(); return [...this.payments].reverse(); }
   async submitPayment(p: { amount: number; method: "easypaisa" | "bank"; screenshotUri: string }): Promise<Payment> {
     await this.gate(); const pay: Payment = { id: `p${this.payments.length + 1}`, amount: p.amount, method: p.method, status: "pending", at: iso() }; this.payments.push(pay); return pay;
