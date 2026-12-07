@@ -12,18 +12,20 @@ import { AuthProvider, useAuth } from "./src/auth";
 import { I18nProvider, useI18n } from "./src/i18n";
 import LanguageScreen from "./src/screens/LanguageScreen";
 import RoleNavigator from "./src/navigation/RoleNavigator";
+import SignUp from "./src/screens/SignUp";
+import { useState } from "react";
 import LoginScreen from "./src/screens/LoginScreen";
 import { ThemeProvider, useTheme } from "./src/theme";
 import { OfflineBar, ToastProvider } from "./src/ui/banners";
 
 // Logged out -> C2 login. Logged in -> the role's own navigator (role from the server).
 function Root() {
-  const { session, ready } = useAuth(); const { colors, isDark } = useTheme(); const { chosen } = useI18n();
+  const { session, ready } = useAuth(); const { colors, isDark } = useTheme(); const { chosen } = useI18n(); const [signup, setSignup] = useState(false);
   if (!ready || chosen === undefined) return null; // splash (C1) stays up while the session is re-checked
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       {session && <OfflineBar />}
-      {!chosen && !session ? <LanguageScreen onChosen={() => {}} /> : session ? <NavigationContainer><RoleNavigator /></NavigationContainer> : <LoginScreen />}
+      {!chosen && !session ? <LanguageScreen onChosen={() => {}} /> : session ? <NavigationContainer><RoleNavigator /></NavigationContainer> : signup ? <SignUp onBack={() => setSignup(false)} /> : <LoginScreen onSignUp={() => setSignup(true)} />}
       <StatusBar style={isDark ? "light" : "dark"} />
     </View>
   );

@@ -4,6 +4,7 @@ import { Tab, tabIcon, useTabOptions } from "./RoleNavigator";
 import type { ClientStack } from "./types";
 import { KhataScreen, NotificationsScreen, OrderDetailScreen, OrdersScreen, PayScreen } from "../screens/client/Account";
 import { CartScreen, CatalogScreen, HomeScreen, OrderPlacedScreen, ProductScreen } from "../screens/client/Shop";
+import { BillsScreen, StandingScreen } from "../screens/client/More";
 import ProfileScreen from "../screens/Profile";
 
 const Stack = createNativeStackNavigator<ClientStack>();
@@ -28,6 +29,8 @@ export default function ClientTabs() {
       <Stack.Screen name="OrderPlaced" component={OrderPlacedScreen} options={{ gestureEnabled: false }} />
       <Stack.Screen name="OrderDetail" component={OrderDetailScreen} />
       <Stack.Screen name="Pay" component={PayScreen} />
+      <Stack.Screen name="Standing" component={StandingScreen} />
+      <Stack.Screen name="Bills" component={BillsScreen} />
       <Stack.Screen name="Notifications" component={NotificationsScreen} />
     </Stack.Navigator>
   );

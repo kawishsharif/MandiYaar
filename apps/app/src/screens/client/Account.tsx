@@ -127,14 +127,16 @@ export function PayScreen({ navigation }: P<"Pay">) {
   );
 }
 
-// C19 Notifications (+ C19b empty). Taps deep-link to order / payment / run.
+// C19 Notifications (+ C19b empty). Grouped Today / Earlier. Taps deep-link to order / payment.
 export function NotificationsScreen({ navigation }: P<"Notifications">) {
-  const { t } = useI18n(); const r = useAsync(() => backend.getNotifications());
+  const { t } = useI18n(); const r = useAsync(() => backend.getNotifications()); const { colors } = useTheme();
+  const today = new Date().toDateString(); const groups = [[t("notif.today"), (r.data ?? []).filter((n) => new Date(n.at).toDateString() === today)], [t("notif.earlier"), (r.data ?? []).filter((n) => new Date(n.at).toDateString() !== today)]] as const;
   return (
     <Page header={<AppHeader title={t("notif.title")} onBack={() => navigation.goBack()} backLabel={t("common.back")} />}>
       {r.loading && !r.data ? <SkeletonList n={3} /> : r.error && !r.data ? <ErrorState onRetry={r.reload} /> : !r.data?.length ? <EmptyState title={t("notif.empty")} /> :
-        r.data.map((n) => <Pressable key={n.id} accessibilityRole="button" onPress={() => (n.target.kind === "order" ? navigation.navigate("OrderDetail", { id: n.target.id }) : navigation.navigate("Pay"))}>
-          <Card><Text variant="body" style={{ fontWeight: n.read ? "400" : "600" }}>{n.title}</Text></Card></Pressable>)}
+        groups.filter(([, l]) => l.length).map(([h, l]) => <View key={h} style={{ gap: 8 }}><Text variant="h2" accessibilityRole="header">{h}</Text>
+          <View style={{ marginHorizontal: -16 }}>{l.map((n) => <Row key={n.id} icon={n.target.kind === "payment" ? "cash" : n.target.kind === "order" ? "checkCircle" : "clock"} title={n.title}
+            onPress={() => (n.target.kind === "order" ? navigation.navigate("OrderDetail", { id: n.target.id }) : navigation.navigate("Pay"))} />)}</View></View>)}
     </Page>
   );
 }

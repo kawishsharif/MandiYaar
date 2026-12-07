@@ -14,7 +14,7 @@ const supportPhone = process.env.EXPO_PUBLIC_SUPPORT_PHONE ?? "";
 const supportEmail = process.env.EXPO_PUBLIC_SUPPORT_EMAIL ?? "";
 
 // C2 Login (+ C2b wrong PIN, C2c too many tries, C2d blocked). Same screen for every role; the server decides which home opens.
-export default function LoginScreen() {
+export default function LoginScreen({ onSignUp }: { onSignUp?: () => void }) {
   const { t } = useI18n(); const { colors } = useTheme(); const { login } = useAuth();
   const [digits, setDigits] = useState(""); // 10 digits after +92, e.g. 3001234567
   const [pin, setPin] = useState(""); const [touched, setTouched] = useState(false); const [busy, setBusy] = useState(false); const [error, setError] = useState<LoginError | null>(null);
@@ -49,6 +49,7 @@ export default function LoginScreen() {
         {pinBad && <Text variant="caption" color={colors.danger} style={{ textAlign: "center" }}>{error === "wrongPin" ? t("login.error.wrongPin") : t("login.error.pin")}</Text>}
         <Pressable accessibilityRole="link" disabled={!supportPhone} onPress={() => void Linking.openURL(`tel:${supportPhone}`)} style={{ minHeight: 48, alignItems: "center", justifyContent: "center" }}>
           <Text variant="body" color={colors.primary} style={{ fontWeight: "500" }}>{t("login.forgot")}</Text></Pressable>
+        {onSignUp && <Pressable accessibilityRole="link" onPress={onSignUp} style={{ minHeight: 48, alignItems: "center", justifyContent: "center" }}><Text variant="body" color={colors.primary} style={{ fontWeight: "500" }}>{t("signup.link")}</Text></Pressable>}
         {(supportPhone || supportEmail) ? <Card><Text variant="body" muted>{t("login.support")}</Text>{supportPhone ? <Ltr variant="h2" style={{ fontWeight: "700" }}>{supportPhone}</Ltr> : null}{supportEmail ? <Text variant="body">{supportEmail}</Text> : null}</Card> : null}
       </View>
       <View style={{ padding: 16, backgroundColor: colors.surface, borderTopWidth: 1, borderTopColor: colors.border }}><Button size="L" label={t("login.submitBtn")} loading={busy} onPress={submit} /></View>
